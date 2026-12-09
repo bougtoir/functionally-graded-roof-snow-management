@@ -1,0 +1,171 @@
+version: "R2-freeze-1.0"
+frozen_date_utc: "2026-12-09"
+status: "FROZEN_BEFORE_COMPARATIVE_RESULTS"
+manuscript: "CRST-D-26-01129"
+r1_frozen_commit: "9f6bb5a"
+r1_production_dt_h: 1.0
+r1_production_cells: 24
+roof_length_m: 8.0
+uniform_gap_r1_reference:
+  l_max_lo_kg_per_m: 91.86004078474303
+  l_max_hi_kg_per_m: 6416.968009642465
+  s_event_max_reference_ceiling_kg_per_m: 91.86004078474303
+  description: "Fixed descriptive intermediate operating region from R1 homogeneous uniform front: 91.86 < L_max < 6416.97 kg/m and S_event,max <= 91.86 kg/m (strictly below the lowest shedding-uniform L_max/S_event,max ceiling at the retentive shedding boundary)."
+
+design_sets:
+  uniform_reference: "results/r1/optimization/uniform_constructable_evaluated.csv (all 132 constructable uniform designs)"
+  graded_nondominated: "Unique graded designs (n_segments > 1) from results/r1/pareto/front_{geometry,surface,joint,combined}.csv (185 designs)"
+  total_designs: 317
+
+spatial_field_model:
+  kernel: "exponential"
+  correlation_formula: "exp(-|x_i - x_j| / ell)"
+  friction_model: "mu_s_i = mu_s_nom * exp(sigma_mu * Z_mu_i - 0.5 * sigma_mu^2); mu_k_i = mu_k_nom * exp(sigma_mu * Z_mu_i - 0.5 * sigma_mu^2)"
+  adhesion_model: "c_i = c_nom * exp(sigma_c * Z_c_i - 0.5 * sigma_c^2) for c_nom > 0, else 0"
+  snowfall_model: "P_i(t) = P(t) * w_i; u_i = exp(sigma_p * Z_p_i - 0.5 * sigma_p^2); w_i = u_i / (sum(A_j * u_j) / sum(A_j))"
+  sigma_from_cv: "sqrt(log(1 + cv^2))"
+  temporal_persistence: "fixed_within_winter"
+  common_random_fields: true
+  master_seed: 20261209
+
+scenarios:
+  S0_homogeneous:
+    variability_scope: "none"
+    cv_snow: 0.0
+    cv_mu: 0.0
+    cv_adhesion: 0.0
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 1
+    role: "reference"
+  S1_snow_mid:
+    variability_scope: "spatial_only"
+    cv_snow: 0.20
+    cv_mu: 0.0
+    cv_adhesion: 0.0
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "principal_factorial"
+  S2_friction_mid:
+    variability_scope: "spatial_only"
+    cv_snow: 0.0
+    cv_mu: 0.15
+    cv_adhesion: 0.0
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "principal_factorial"
+  S3_adhesion_mid:
+    variability_scope: "spatial_only"
+    cv_snow: 0.0
+    cv_mu: 0.0
+    cv_adhesion: 0.25
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "principal_factorial"
+  S4_interface_mid:
+    variability_scope: "spatial_only"
+    cv_snow: 0.0
+    cv_mu: 0.15
+    cv_adhesion: 0.25
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "principal_factorial"
+  S5_combined_low:
+    variability_scope: "spatial_only"
+    cv_snow: 0.10
+    cv_mu: 0.08
+    cv_adhesion: 0.12
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "magnitude_sensitivity"
+  S5_combined_mid:
+    variability_scope: "spatial_only"
+    cv_snow: 0.20
+    cv_mu: 0.15
+    cv_adhesion: 0.25
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 100
+    role: "primary_combined"
+  S5_combined_high:
+    variability_scope: "spatial_only"
+    cv_snow: 0.35
+    cv_mu: 0.25
+    cv_adhesion: 0.40
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "magnitude_sensitivity"
+  S6_corr_short:
+    variability_scope: "spatial_only"
+    cv_snow: 0.20
+    cv_mu: 0.15
+    cv_adhesion: 0.25
+    corr_length_m: 0.5
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "correlation_length_sensitivity"
+  S6_corr_long:
+    variability_scope: "spatial_only"
+    cv_snow: 0.20
+    cv_mu: 0.15
+    cv_adhesion: 0.25
+    corr_length_m: 6.0
+    rho_mu_c: 0.0
+    include_global_r1: false
+    target_realizations: 50
+    role: "correlation_length_sensitivity"
+  S7_interface_corr:
+    variability_scope: "spatial_only"
+    cv_snow: 0.20
+    cv_mu: 0.15
+    cv_adhesion: 0.25
+    corr_length_m: 2.0
+    rho_mu_c: 0.5
+    include_global_r1: false
+    target_realizations: 50
+    role: "cross_correlation_sensitivity"
+  S8_spatial_plus_global:
+    variability_scope: "combined_spatial_and_global"
+    cv_snow: 0.20
+    cv_mu: 0.15
+    cv_adhesion: 0.25
+    corr_length_m: 2.0
+    rho_mu_c: 0.0
+    include_global_r1: true
+    target_realizations: 50
+    role: "combined_uncertainty_sensitivity"
+
+pilot_and_stopping_rule:
+  pilot_realizations: 20
+  pilot_scenario: "S5_combined_mid"
+  stability_criterion: "Monte Carlo SE of mean intermediate-region attainment probability <= 0.05 at N=100 (and <= 0.07 at N=50); no selective post-hoc increase of N."
+
+branch_b_reoptimization_gate:
+  trigger_condition: >
+    Trigger bounded stochastic reoptimization (Branch B) ONLY IF in S5_combined_mid:
+    (1) max graded intermediate-region reliability < max uniform intermediate-region reliability + 0.10
+        OR median graded Q95 S_event,max > minimum uniform shedding Q95 S_event,max, AND
+    (2) > 50% of R1 intermediate graded designs experience retaining-segment release (> 91.86 kg/m)
+        in > 25% of spatial realizations.
+  otherwise: "Branch A: retain fixed-design comparison without unnecessary NSGA-II rerun."
+
+scientific_interpretation_outcomes:
+  Outcome_A_gap_persists: "Uniform intermediate attainment remains negligible (max uniform design probability < 0.10) while graded designs maintain substantial reliable intermediate options."
+  Outcome_B_gap_narrows: "Uniform roofs produce some intermediate realizations, but graded designs retain a materially wider or more reliable intermediate operating set."
+  Outcome_C_gap_disappears: "Naturally heterogeneous uniform roofs achieve comparable intermediate coverage and comparable reliability to graded designs."
+  Outcome_D_both_unreliable: "Intermediate outcomes occur in realizations, but neither uniform nor graded designs attain the intermediate region reliably (e.g., max reliability < 0.50 for both classes)."

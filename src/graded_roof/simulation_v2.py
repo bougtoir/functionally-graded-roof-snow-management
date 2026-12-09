@@ -194,9 +194,16 @@ def simulate_v2(
     config: SimulationConfig,
     spec: EventSpec | None = None,
     entrainment: bool = True,
+    snowfall_weights: np.ndarray | None = None,
 ) -> V2Result:
     spec = spec or EventSpec()
     cells = design.cells
+    if snowfall_weights is not None:
+        snowfall_weights = np.asarray(snowfall_weights, dtype=float)
+        if snowfall_weights.shape != (cells,):
+            raise ValueError(f"snowfall_weights shape {snowfall_weights.shape} != ({cells},)")
+        if np.any(snowfall_weights < 0.0) or not np.all(np.isfinite(snowfall_weights)):
+            raise ValueError("snowfall_weights must be finite and non-negative")
     area = design.cell_area_m2
     width = design.width_m
     dx = design.length_m / cells
@@ -256,14 +263,22 @@ def simulate_v2(
         for i in range(cells):
             if mass[i] > 0 and mass[i] >= threshold[i] - MASS_TOL:
                 shed_here += release(i, t_start, mu_k)
-        snow_rate = weather.snowfall_kg_m2[step] * area / dt
-        total_input += weather.snowfall_kg_m2[step] * area * cells
+        snow_rate_scalar = weather.snowfall_kg_m2[step] * area / dt
+        if snowfall_weights is None:
+            snow_rate = snow_rate_scalar
+            total_input += weather.snowfall_kg_m2[step] * area * cells
+        else:
+            snow_rate = snow_rate_scalar * snowfall_weights
+            total_input += float(weather.snowfall_kg_m2[step] * area * snowfall_weights.sum())
         melt_rate = (
             config.melt_factor_kg_m2_c_h * max(temp, 0.0)
             + config.rain_heat_factor_kg_m2_mm * weather.rain_mm[step] / dt
         ) * area
         inflow = np.zeros(cells + 1)
-        np.add.at(inflow, dest[stream], snow_rate)
+        if snowfall_weights is None:
+            np.add.at(inflow, dest[stream], snow_rate)
+        else:
+            np.add.at(inflow, dest[stream], snow_rate[stream])
         eave_stream_rate = inflow[cells]
         gain = np.where(stream, 0.0, snow_rate) + inflow[:cells]
         tau = 0.0

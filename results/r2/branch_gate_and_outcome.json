@@ -1,0 +1,13 @@
+{
+  "primary_scenario": "S5_combined_mid",
+  "u_des_max_p_int_strict": 0.0,
+  "g_des_max_p_int_strict": 0.59,
+  "g_r1_int_med_s_q95": 877.7013176570075,
+  "u_shed_min_s_q95": 1367.7782872815908,
+  "g_r1_int_frac_q95_gt_ceil": 1.0,
+  "gate_c1_p_int_collapse": false,
+  "gate_c2_med_q95_gt_u_shed": false,
+  "gate_c3_frac_q95_gt_ceil_gt_0p70": true,
+  "branch_b_triggered": false,
+  "outcome": "Outcome B (Nuanced / Partially Robust)"
+}

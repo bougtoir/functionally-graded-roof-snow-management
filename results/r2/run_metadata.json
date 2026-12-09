@@ -1,0 +1,90 @@
+{
+  "total_rows": 190517,
+  "total_runtime_s": 236.76,
+  "scenarios": [
+    {
+      "scenario": "S0_homogeneous",
+      "realizations": 1,
+      "rows": 317,
+      "cached": false,
+      "runtime_s": 0.69
+    },
+    {
+      "scenario": "S1_snow_mid",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 22.59
+    },
+    {
+      "scenario": "S2_friction_mid",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 20.13
+    },
+    {
+      "scenario": "S3_adhesion_mid",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 19.59
+    },
+    {
+      "scenario": "S4_interface_mid",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 19.33
+    },
+    {
+      "scenario": "S5_combined_low",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 19.57
+    },
+    {
+      "scenario": "S5_combined_mid",
+      "realizations": 100,
+      "rows": 31700,
+      "cached": false,
+      "runtime_s": 35.98
+    },
+    {
+      "scenario": "S5_combined_high",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 19.48
+    },
+    {
+      "scenario": "S6_corr_short",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 19.22
+    },
+    {
+      "scenario": "S6_corr_long",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 20.0
+    },
+    {
+      "scenario": "S7_interface_corr",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 19.52
+    },
+    {
+      "scenario": "S8_spatial_plus_global",
+      "realizations": 50,
+      "rows": 15850,
+      "cached": false,
+      "runtime_s": 20.44
+    }
+  ]
+}
