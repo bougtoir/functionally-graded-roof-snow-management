@@ -1,31 +1,35 @@
-# CRST-D-26-01129 Round 2 改訂 最終ハンドオフ（日本語）
+# R2 Final Handoff (Targeted Corrections Synchronized)
 
-## 1. 最終判定
-**CONDITIONAL READY**（科学的検証・数値例外ゲート・査読者全12コメント対応・書式QC・再現性検証はすべて通過。残る確認事項は下記「著者アクション」のみ）。
+- **Manuscript**: `CRST-D-26-01129` (*Cold Regions Science and Technology*, Round 2 Revision)
+- **Overall Verdict**: **CONDITIONAL READY** (pending author confirmation of exact Editorial Manager submitted R1 DOCX baseline [`基準確認待ち`], single-author declarations review, and PR #3 merge)
+- **Branch / PR**: `devin/1796800107-crst-r2-revision` ([PR #3](https://github.com/bougtoir/functionally-graded-roof-snow-management/pull/3), open, not merged)
 
-## 2. 主要な科学的結論と独立監査結果
-- **判定**: **Outcome B（Nuanced / Partially Robust）**、凍結済み Branch B 再最適化ゲートは **不発動**（`C1=False`, `C2=False`, `C3=True`）。
-- **規模・整合性**: 132均一設計＋185一意非劣勾配設計＝317設計、12シナリオ（S0〜S8）、190,517設計-実現値ペア（571,551冬季シミュレーション）、最大質量保存誤差 `2.18e-11 kg m-1`。
-- **S0 vs S5 の厳密な区別**: 均質条件（S0）でも実行可能均一設計の `47.0%`（62/132）は `L_max` のみの帯域（92.9〜6,416.0 kg m⁻¹）に入るが、すべて大放出の劣解であり、低放出基準（`S_event,max <= 91.9 kg m-1`）を同時充足する非劣均一解は 0 である。主シナリオ `S5_combined_mid`（N=100）でも均一実現値の `46.7%` が `L_max` 帯に入る一方、低放出同時達成は `0 / 13,200`（全12シナリオで `P_int = 0.000`、1設計あたり95%片側上限 `0.030`、条件付き中央値 `437.5 kg m-1`、Q95 `2,646.4 kg m-1`）。
-- **勾配設計の優位と限界（別設計の明確な帰属）**:
-  - 厳格信頼性最大・中央値最小: `5x12d0;6x4d0;6x2d0;3x5d0;4x17d0`（`P_int = 0.590` [Wilson 95% CI `0.492–0.681`]、`S_med = 28.7 kg m-1`、`S_Q95 = 316.8 kg m-1`）。
-  - Q95最小・緩和信頼性最大: `3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0`（`P_int = 0.530`、`P(<=200) = 0.940` [Wilson 95% CI `0.875–0.972`]、`S_med = 89.1 kg m-1`、`S_Q95 = 202.2 kg m-1`；均一最良は `24x41d1` `S_med = 185.0`、`24x32d1` `S_Q95 = 393.4`、`24x38d1` `P(<=200) = 0.480`）。
-  - 限界: R1名目中間勾配設計65案（全保持境界タイ3案を除外；元68案）の **100%** が `S5_combined_mid` のQ95で `91.9 kg m-1` を超過（中央値Q95 `877.7 kg m-1`）し、`S5_high` ではQ95ハイパーボリューム優位が消失（`+0.0000`）。
-- **数値例外ゲート（独立ホールドアウト N=20、48セル・dt=0.25h）**:
-  - 時間刻み細分化（`0.25 h`）: 全6設計で分類一致率 **100%**（相対差中央値 `<= 0.08%`）。
-  - 空間格子倍増（`48` セル）: 厳格 `P_int` 一致率 **90%–100%**、上位勾配2案の `P_int` は `0.65 / 0.60` で不変、均一3案は `0.00` で不変。ただし破壊閾値近傍の個別実現値では `5.6%–12.3%` の中央値相対差が残るため、点ごとの空間収束は主張せず、比較結論の頑健性のみを主張。
+## 1. Summary of the 4 Targeted Corrections Applied
 
-## 3. 査読者コメント対応の要点
-- Reviewer 1 の総評＋個別12コメントを原文のまま `R2_REVIEWER_RESPONSE_MATRIX.xlsx` および `response_to_reviewers_R2.docx` に収録し、クリーン版原稿の正確なWord余白行番号を対応付け済み。
-- Reviewer 1 が言及した Section 3.5（屋根長）と Section 3.8 の旧正規化・knee文言については、`manuscript_R1_author_year_citations_ONLY.docx` では屋根長が Section 3.8 であり旧文言は既に除去済みであることを丁寧に説明した上で、Section 3.4 と Section 3.8 の物理・正規化解釈を拡充済み。
-- Reviewer 2 の ACCEPT 推奨は、Reviewer 1 への反論材料には使わず、独立セクションで謝意を表明。
+1. **Design range & Abstract**
+   - Reconciled against `config/production.yaml` and `src/graded_roof/optimization_v2.py`: `8 m`, `1 m` width, `24 cells`, integer slopes `2–45°`, `3` surface classes (`smooth metal`, `aged coated metal`, `rough retention`), `<= 6` transitions / `<= 7` segments `>= 3 cells (1.0 m)`, `|dtheta| <= 12°`; `4 m` and `12 m` are transfer checks, not re-optimizations.
+   - Corrected §3.2 (`20–45°` smooth-metal front; `62/132 = 47.0%` feasible uniform enter `L_max`-only band as dominated designs), Figure 1 caption, and Reviewer Responses (`R1-C1`, `R1-C6`).
+   - Tightened Abstract to **238 words** (target `<= 250` words; not asserted as an official CRST limit).
+2. **Joint attainment metrics, 250 vs 200 kg/m thresholds, and invalid pooled bound**
+   - Recomputed all four metric families directly from `results/r2/R2_SPATIAL_VARIABILITY_RAW_RESULTS.parquet` (`results/r2/metric_definition_audit.json`):
+     - `L_max`-only band (`S5_mid`): `6,160/13,200 = 46.67%` (1 kg/m buffer); `6,201/13,200 = 46.98%` (0 buffer).
+     - Strict joint (`<= 91.86 kg m-1`): graded max `59/100 = 0.590` (`5x12d0;6x4d0;6x2d0;3x5d0;4x17d0`), uniform `0/13,200` paired entries (`P_int = 0.000` across `S0`–`S8`, both buffers).
+     - **Pre-specified** relaxed joint (`<= 250 kg m-1`, per frozen analysis plan): graded max `97/100 = 0.970` (`3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0`) vs uniform `69/100 = 0.690` (`24x39d1`; `0.690` zero-buffer).
+     - **Supplemental** relaxed joint (`<= 200 kg m-1`): graded max `94/100 = 0.940` vs uniform `48/100 = 0.480` (`24x38d1`; `0.500` zero-buffer).
+   - Removed the independence-invalid pooled binomial bound `0.00023`; retained per-design exact 95% Monte Carlo upper bound `0.030` (`N = 100`).
+   - Synchronized Figure 9 (PNG/TIFF/PDF/SVG + CSV), Table 4, Abstract, Methods, Results, Conclusions, Highlights, Cover Letter, Reviewer Responses, and `analysis_deviations.md` (#20).
+3. **Frozen Branch B reoptimization gate**
+   - Re-implemented exact frozen `(C1 OR C2) AND C3` in `scripts/r2_analyze_spatial.py` with 11 unit tests (`tests/test_r2_spatial_metrics_and_gate.py`).
+   - `C1`: `0.590 < 0.000 + 0.10` -> **False**; `C2`: `877.70 > 1367.78` (frozen 26 S0 uniform front shedding designs) -> **False**; `C3`: `65/65 = 100.0% > 50%` (sensitivity `65/68 = 95.59%`; eave-level `S_event,max > 91.86` proxy disclosed) -> **True**; **`branch_b_triggered = False`**.
+   - Saved `results/r2/branch_gate_and_outcome.json` and `results/r2/branch_gate_c3_per_design.csv`; logged prior bug in `analysis_deviations.md` (#21).
+4. **Claim qualification & Tracked DOCX baseline**
+   - Qualified §3.2, §4 (`model-derived` vs physical), §5 (`event-based` metric; `upper-tail Q95`, not worst-case guarantee), and two separate single-factor held-out checks (`48c @ dt=1.0h` and `dt=0.25h @ 24c`).
+   - Tracked DOCX (`manuscript_R2_tracked_FINAL.docx`) verified at `0` accepted-text mismatches against clean R2 (`189` `<w:ins>`, `160` `<w:del>`), but baseline `manuscript_R1_author_year_citations_ONLY.docx` (`SHA-256: 6262bd7917dac79b...`) remains **`基準確認待ち`** pending author confirmation.
 
-## 4. 残る著者アクション（提出前チェックリスト）
-1. **実提出R1 DOCX の確認**: `manuscript_R2_tracked_FINAL.docx` は `manuscript_R1_author_year_citations_ONLY.docx`（SHA-256: `6262bd79...`）を基準に生成しています。Editorial Manager に実際アップロードされた R1 DOCX と同一かご確認ください（異なる場合は実提出版をご共有いただければ即座に差分再生成します）。
-2. **単著者宣言（Declarations）とカバーレターの最終確認**。
-3. **PR のレビュー・マージ後の `main` 再現確認**:
-   ```bash
-   git clone https://github.com/bougtoir/functionally-graded-roof-snow-management.git /tmp/verify_main
-   cd /tmp/verify_main && pytest -q && PYTHONPATH=src python scripts/r2_analyze_spatial.py
-   ```
-4. **Editorial Manager への提出**（機密ファイルは公開リポジトリに含まれていません）。
+## 2. Reanalysis Scope
+- **No** full spatial re-simulation, NSGA-II re-run, JMA re-fetch, or held-out re-run was required or performed. Only postprocessing (`r2_analyze_spatial.py`), Figure 9 (`r2_figures.py`), manuscript/response builders, unit tests, audits, and packaging were updated from existing canonical raw data.
+
+## 3. Deliverables & Author Actions
+- Original archive preserved untouched: `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL.zip`
+- New corrected archive: `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL_CORRECTED.zip` (`01_submission/` + `02_internal_audit/` + `MANIFEST_SHA256.txt`)
+- **Author actions**: (1) Confirm whether `manuscript_R1_author_year_citations_ONLY.docx` is the exact Editorial Manager submitted R1 file (if not, supply the exact file so Tracked DOCX can be regenerated); (2) Final check of single-author Declarations & Cover Letter; (3) Review/merge PR #3 and submit via Editorial Manager.

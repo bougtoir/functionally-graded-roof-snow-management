@@ -399,15 +399,15 @@ def fig9_spatial() -> None:
         summ["g_des_max_p_int_strict"],
         height=h,
         color=OI_BLUE,
-        label="Graded max $P_{\\mathrm{int}}$ ($\\leq 91.9$)",
+        label="Graded max joint $P_{\\mathrm{int}}$ ($\\leq 91.9$)",
     )
     ax.barh(
         y - h / 2,
-        summ["g_des_max_p_int_200"],
+        summ["g_des_max_p_int_250"],
         height=h,
         color=OI_SKY,
-        alpha=0.8,
-        label="Graded max $P(\\leq 200)$",
+        alpha=0.85,
+        label="Graded max joint $P_{\\mathrm{int,250}}$ (plan)",
     )
     ax.scatter(
         summ["u_des_max_p_int_strict"],
@@ -415,22 +415,31 @@ def fig9_spatial() -> None:
         color="#222222",
         s=14,
         zorder=5,
-        label="Uniform max $P_{\\mathrm{int}}$ (=0 all)",
+        label="Uniform max joint $P_{\\mathrm{int}}$ (=0 all)",
+    )
+    ax.scatter(
+        summ["u_des_max_p_int_250"],
+        y - h / 2,
+        color=OI_VERMILION,
+        marker="D",
+        s=12,
+        zorder=5,
+        label="Uniform max joint $P_{\\mathrm{int,250}}$",
     )
     ax.set_yticks(y)
     ax.set_yticklabels(sc_labels, fontsize=5.8)
     ax.invert_yaxis()
     ax.set(
         xlim=(-0.03, 1.06),
-        xlabel="Max design-level reliability",
-        title="(b) Intermediate reliability across S0–S8",
+        xlabel="Max design-level joint reliability",
+        title="(b) Joint intermediate reliability (S0–S8)",
     )
     ax.legend(
         frameon=True,
         facecolor="white",
         framealpha=0.94,
         edgecolor="0.82",
-        fontsize=5.2,
+        fontsize=4.8,
         loc="lower right",
     )
 
@@ -457,7 +466,8 @@ def fig9_spatial() -> None:
         if len(arr):
             ax.plot(arr, np.linspace(0, 1, len(arr)), color=col, ls=ls, lw=1.2, label=lab)
     ax.axvline(s_ceil, color=OI_VERMILION, ls=":", lw=0.9, label="91.9 kg m$^{-1}$ ceiling")
-    ax.axvline(200.0, color="0.5", ls=":", lw=0.8, label="200 kg m$^{-1}$ reference")
+    ax.axvline(200.0, color="0.5", ls=":", lw=0.8, label="200 kg m$^{-1}$ (supp.)")
+    ax.axvline(250.0, color=OI_GREEN, ls="-.", lw=0.8, label="250 kg m$^{-1}$ (plan)")
     ax.set(
         xlim=(0, 1200),
         ylim=(0, 1.02),

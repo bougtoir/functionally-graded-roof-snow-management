@@ -9,6 +9,7 @@ accepted tracked text == clean text, and checks zero contamination / zero Markdo
 from __future__ import annotations
 
 import difflib
+import json
 import re
 from pathlib import Path
 
@@ -25,6 +26,7 @@ R1_DOCX = Path(
 OUT_DIR = Path("private/r2_deliverables")
 FIG_DIR = Path("figures/r2/png")
 SUM_CSV = Path("revision_r2/R2_SPATIAL_VARIABILITY_SUMMARY.csv")
+R2_DIR = Path("results/r2")
 REF_CSV = Path("revision_r2/R2_REFERENCE_AUDIT.csv")
 
 
@@ -159,46 +161,39 @@ def build_clean_manuscript() -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     doc = Document(str(R1_DOCX))
     summ = pd.read_csv(SUM_CSV)
+    metric_audit = json.loads((R2_DIR / "metric_definition_audit.json").read_text())
+    b1 = metric_audit["buffer_variants"]["buffer_1p0"]
+    b0 = metric_audit["buffer_variants"]["buffer_0p0"]
+    s5_row = summ[summ["scenario"] == "S5_combined_mid"].iloc[0]
+    s5_hi = summ[summ["scenario"] == "S5_combined_high"].iloc[0]
+    s8_row = summ[summ["scenario"] == "S8_spatial_plus_global"].iloc[0]
 
-    # 1. Abstract (Comments 1 & 2: geometry, ranges, spans, generalizability)
+    # 1. Abstract (~250 words; Comments 1 & 2: verified design range, R2 results, limits)
     abs_text = (
-        "In Japan's heavy-snowfall regions, approximately 90% of snow-related fatalities occur "
-        "during snow removal, whereas roofs that shed snow create falling-snow hazards below "
-        "the eave. This numerical study tests whether passive spatial grading of roof slope "
-        "and surface properties along a one-dimensional 8 m roof strip (1 m unit width, 24 "
-        "cells, local slopes 0-45 degrees, 3 discrete surface classes, up to 8 constructable "
-        "segments of minimum length 1.0 m) produces intermediate retention-release options "
-        "between full retention and full shedding, and whether any advantage persists when "
-        "nominally uniform and graded roofs face identical natural within-roof spatial "
-        "variability. Using a reduced-order roof-snow model with exact threshold crossing, "
-        "work-energy runout and a timestep-independent physical-event release metric "
-        "(Sevent,max), 132 constructable uniform roofs and multi-segment graded roofs "
-        "(NSGA-II across geometry-only, surface-only and joint modes; 5 seeds each; 185 unique "
-        "nondominated graded designs) were evaluated across three synthetic winters, 12 "
-        "observed JMA station-winters and 4 m and 12 m length-transfer checks. Under spatially "
-        "homogeneous forcing (S0), 47.0% of feasible uniform designs enter the intermediate "
-        "retained-load band (Lmax between 91.9 and 6,417.0 kg m-1) via large episodic slides, "
-        "but 0% lie on the nondominated front with low release (Sevent,max <= 91.9 kg m-1), "
-        "whereas graded roofs populate this joint intermediate region with 26 unique "
-        "nondominated pairs. Under 12 paired common-random-field spatial variability scenarios "
-        "(S0-S8; 190,517 design-realization pairs; 571,551 winter simulations) spanning "
-        "snowfall redistribution, friction, adhesion, correlation length (0.5-6.0 m), "
-        "friction-adhesion cross-correlation and roof-wide uncertainty, natural variability "
-        "still yields 0 of 13,200 uniform realizations meeting the joint low-release criterion "
-        "in the primary scenario (S5_combined_mid, N = 100; 46.7% in the Lmax-only band; "
-        "realization median Sevent,max = 437.5 kg m-1, Q95 = 2,646.4 kg m-1; max design-level "
-        "Pint = 0.000 across S0-S8, exact 95% upper bound 0.030 per design). Deliberate "
-        "grading retains a substantial advantage in intermediate reliability (up to Pint = "
-        "0.590, Wilson 95% CI 0.49-0.68, median Sevent,max = 28.7 kg m-1 for a multi-segment "
-        "design; and P(Sevent,max <= 200 kg m-1) up to 0.940 with Q95 = 202.2 kg m-1 for a "
-        "joint design, versus 0.480 and 393.4 kg m-1 for uniform), confirmed on an independent "
-        "held-out fine-grid/fine-timestep check. However, 100% of 65 nominal shedding "
-        "intermediate graded designs exceed 91.9 kg m-1 at Q95 (median Q95 = 877.7 kg m-1), "
-        "and Q95 advantages vanish under severe variability (S5_high). Generalizability is "
-        "constrained by the 1D strip geometry, limited span transfer (4-12 m), exploratory "
-        "stationary spatial covariance, omitted wind drift and slab fragmentation, and lack "
-        "of full-scale roof validation; passive spatial grading is therefore a partially "
-        "robust screening concept conditional on experimental calibration."
+        "In Japan's heavy-snowfall regions, roughly 90% of snow-related fatalities occur during "
+        "snow removal, whereas snow-shedding roofs create eave-impact hazards. This numerical "
+        "study tests whether passive spatial grading along a one-dimensional 8 m roof strip "
+        "(1 m width, 24 cells, integer slopes 2-45 degrees, three surface classes, at most 6 "
+        "transitions / 7 segments >= 1.0 m) creates intermediate retention-release options, and "
+        "whether any advantage persists under identical natural within-roof spatial variability. "
+        "Using a reduced-order Coulomb-adhesion and work-energy runout model with an "
+        "event-based release metric (Sevent,max), 132 constructable uniform roofs and 185 "
+        "unique nondominated graded designs were evaluated across three synthetic winters, "
+        "12 JMA station-winters and 4 m and 12 m transfer checks. Under homogeneous forcing, "
+        "47.0% of feasible uniform designs enter the intermediate retained-load band "
+        "(92.9-6,416.0 kg m-1) via large slides, but 0% reach the nondominated front with "
+        "Sevent,max <= 91.9 kg m-1. Across 12 paired exploratory variability scenarios, 0 of "
+        "13,200 uniform design-realization entries in the primary combined scenario met strict "
+        "joint low-release control (Pint = 0.000). Deliberate grading retained strong "
+        f"joint-attainment advantages (strict Pint up to "
+        f"{b1['best_graded_strict_joint']['p']:.3f}; pre-specified Pint,250 up to "
+        f"{b1['best_graded_joint_250_prespecified']['p']:.3f} vs "
+        f"{b1['best_uniform_joint_250_prespecified']['p']:.3f} uniform; median Sevent,max down "
+        f"to {s5_row['g_des_lgap_min_s_med']:.1f} vs {s5_row['u_des_lgap_min_s_med']:.1f} kg "
+        "m-1). However, all 65 nominal shedding intermediate graded designs exceeded 91.9 kg "
+        "m-1 at Q95, and Q95 gains vanished under high variability. Given 1D geometry, "
+        "exploratory fields, omitted drift and fragmentation, and no full-scale validation, "
+        "passive grading remains a partially robust screening concept."
     )
     _set_para_text(doc.paragraphs[4], abs_text)
 
@@ -254,8 +249,8 @@ def build_clean_manuscript() -> Path:
         cap1,
         "Figure 1. Model geometry, event metric and workflow. (a) Feasible multi-surface "
         "constructable graded roof profile (3x13d0;4x4d2;6x3d1;6x9d2;5x20d0) along the 8 m "
-        "strip illustrating all three surface classes (smooth metal, standard roofing and "
-        "high-friction retention finish) and segment boundaries (black dots). (b) Hourly eave "
+        "strip illustrating all three discrete surface classes (smooth metal, aged coated "
+        "metal and rough retention) and segment boundaries (black dots). (b) Hourly eave "
         "outflow in the maritime warming winter showing discrete physical shedding events "
         "(shaded intervals defined by the 1-h separation criterion) and peak event mass "
         "Sevent,max. (c) End-to-end research workflow including paired within-roof spatial "
@@ -379,17 +374,26 @@ def build_clean_manuscript() -> Path:
         "with N = 100 paired realizations and ell = 2.0 m, S5_high), short and long "
         "correlation lengths (S6_short ell = 0.5 m, S6_long ell = 6.0 m), positive "
         "friction-adhesion cross-correlation (S7, rho = +0.5), and combined within-roof "
-        "spatial variability plus roof-wide parameter uncertainty (S8). Strict intermediate "
-        "performance was defined jointly as Lmax in (92.9, 6,416.0) kg m-1 with active "
-        "shedding (total shed > 1.0 kg m-1) and Sevent,max <= 91.9 kg m-1, excluding "
-        "zero-shedding full-retention boundary ties (3 designs) so that the nominal shedding "
-        "intermediate graded set comprises 65 designs (26 unique objective pairs). Design-level "
-        "reliability Pint (fraction of realizations meeting the strict joint criterion) and "
-        "relaxed reliability P(Sevent,max <= 200 kg m-1) were evaluated alongside design-level "
-        "medians, 95th percentiles (Q95) and Wilson 95% confidence intervals. A prespecified "
-        "numerical stability check re-evaluated 6 representative graded and uniform designs "
-        "over 20 independent held-out paired realizations at 48 cells and dt = 0.25 h using "
-        "exact continuous-field pairing.",
+        "spatial variability plus roof-wide parameter uncertainty (S8). "
+        "Four distinct metric families were tracked across the three-winter worst-case "
+        "outcomes of each design-realization: (a) Lmax-only intermediate band occupancy, "
+        "defined operationally with a 1.0 kg m-1 interior boundary buffer as Lmax in "
+        "(92.9, 6,416.0) kg m-1 with active shedding (total shed > 1.0 kg m-1; sensitivity "
+        "with zero boundary buffer was also checked), (b) strict joint attainment Pint, "
+        "requiring both Lmax-band occupancy and Sevent,max <= 91.9 kg m-1 (exact ceiling "
+        "91.86 kg m-1), (c) relaxed joint attainment requiring both Lmax-band occupancy and "
+        "Sevent,max <= 250 kg m-1 (Pint,250, pre-specified in the analysis plan) or "
+        "Sevent,max <= 200 kg m-1 (Pint,200, supplemental stricter threshold), and "
+        "(d) release-only marginal exceedance without Lmax filtering (trivially 1.000 for "
+        "full-retention roofs). Excluding three zero-shedding full-retention boundary ties "
+        "gives 65 nominal shedding intermediate graded designs (26 unique objective pairs). "
+        "Design-level medians, 95th percentiles (Q95) and per-design Wilson 95% confidence "
+        "intervals (conditioned on the N independent realizations of each selected design, "
+        "not catalog-wide simultaneous bounds) were computed. A prespecified numerical "
+        "stability check re-evaluated 6 representative graded and uniform designs over 20 "
+        "independent held-out paired realizations in two separate single-factor refinements "
+        "(48 cells at dt = 1.0 h, and dt = 0.25 h at 24 cells) using exact continuous-field "
+        "pairing.",
         style="Normal",
     )
 
@@ -405,11 +409,27 @@ def build_clean_manuscript() -> Path:
         "fixed so every reported table and figure can be reproduced deterministically.",
     )
 
-    # Clean internal phrasing in 3.1
+    # Clean internal phrasing in 3.1 and qualify 3.2 uniform-front range/statement
     p_31 = find_para("For a smooth 40-degree uniform roof")
     _set_para_text(
         p_31,
         p_31.text.replace("the submitted per-step metric", "a naive per-step release metric"),
+    )
+
+    p_32 = find_para("The constructable uniform front had 26 unique objective pairs")
+    _set_para_text(
+        p_32,
+        "The constructable uniform front had 26 unique objective pairs (Fig. 4). "
+        "Smooth-metal roofs of 20-45 degrees traded Lmax from 33.0 to 91.9 kg m-1 against "
+        "Sevent,max from 1,374 to 91.9 kg m-1; steep smooth roofs shed frequently, and closely "
+        "spaced small releases merge into long events. The next nondominated uniform option "
+        "was full retention (Lmax = 6,417 kg m-1, no release). On this homogeneous "
+        "nondominated front, no constructable uniform roof lay between these regimes, although "
+        "62 of the 132 feasible uniform designs (47.0%) entered the intermediate Lmax-only band "
+        "(92.9-6,416.0 kg m-1) as dominated designs with large episodic releases exceeding "
+        "91.9 kg m-1. The continuous uniform grid (6,300 designs spanning slopes 2-45 degrees, "
+        "static friction 0.08-0.65 and adhesion 0-250 Pa) likewise had no nondominated design "
+        "between 83.7 and 6,417 kg m-1 on its front.",
     )
 
     # Expand physical explanation in Section 3.4 (Comment 10)
@@ -452,53 +472,95 @@ def build_clean_manuscript() -> Path:
         "Across all 12 paired spatial scenarios (190,517 design-realization rows; 571,551 "
         "winter simulations; maximum mass-balance error 2.18e-11 kg m-1), the results "
         "sharply distinguish occupying the intermediate retained-load (Lmax-only) band from "
-        "achieving low-release intermediate control (Table 4; Fig. 9). Even under spatially "
-        "homogeneous conditions (S0), 62 of 132 feasible uniform designs (47.0%) already lie "
-        "inside the Lmax-only band (92.9-6,416.0 kg m-1), but all 62 are dominated shedding "
-        "designs with large episodic releases (Sevent,max > 91.9 kg m-1), leaving zero "
-        "nondominated uniform pairs in the joint low-release gap. Under the primary spatial "
-        "variability scenario (S5_combined_mid, N = 100), a nearly identical 46.7% of uniform "
-        "realizations fall in the Lmax-only band, yet 0 of 13,200 uniform realizations satisfy "
-        "the joint low-release criterion Sevent,max <= 91.9 kg m-1 (maximum design-level "
-        "Pint = 0.000 across every scenario S0-S8; exact one-sided 95% upper bound 0.030 for "
-        "a single design at N = 100 and 0.00023 pooled across 13,200 draws—zero observed "
-        "successes indicates very low probability rather than mathematical impossibility). "
+        "achieving joint low-release intermediate control (Table 4; Fig. 9). Even under "
+        "spatially homogeneous conditions (S0), 62 of 132 feasible uniform designs (47.0%) "
+        "already lie inside the Lmax-only band (92.9-6,416.0 kg m-1), but all 62 are "
+        "dominated shedding designs with large episodic releases (Sevent,max > 91.9 kg m-1), "
+        "leaving zero nondominated uniform pairs in the joint low-release gap. Under the "
+        f"primary spatial variability scenario (S5_combined_mid, N = 100), a nearly identical "
+        f"{b1['uniform_pooled_lgap']['fraction'] * 100:.1f}% "
+        f"({b1['uniform_pooled_lgap']['numerator']:,} of "
+        f"{b1['uniform_pooled_lgap']['denominator']:,}; "
+        f"{b0['uniform_pooled_lgap']['fraction'] * 100:.1f}% with zero boundary buffer) of "
+        "uniform design-realization entries fall in the Lmax-only band, yet "
+        f"{b1['uniform_pooled_strict_joint']['numerator']} of "
+        f"{b1['uniform_pooled_strict_joint']['denominator']:,} paired uniform "
+        "design-realization entries (132 designs x 100 common-random-field realizations, "
+        "which are paired across designs rather than 13,200 independent Bernoulli trials) "
+        "satisfy the strict joint criterion Sevent,max <= 91.9 kg m-1 (maximum design-level "
+        "Pint = 0.000 across every scenario S0-S8; per-design exact one-sided 95% Monte Carlo "
+        "upper bound 0.030 conditioned on N = 100 independent realizations for a given "
+        "design—zero observed successes indicates low probability rather than impossibility). "
         "Whenever uniform roofs enter the Lmax-only band under S5_combined_mid, sliding "
-        "occurs as large episodic events: conditional realization-level Sevent,max has a median "
-        "of 437.5 kg m-1 and Q95 of 2,646.4 kg m-1. Among the 62 uniform designs whose "
+        "occurs as large episodic events: conditional realization-level Sevent,max has a "
+        f"median of {s5_row['u_real_lgap_s_med']:.1f} kg m-1 and Q95 of "
+        f"{s5_row['u_real_lgap_s_q95']:,.1f} kg m-1. Among the 62 uniform designs whose "
         "design-level median Lmax lies inside the gap, the lowest design-level median "
-        "Sevent,max is 185.0 kg m-1 (24x41d1; L_med = 98.4 kg m-1, Q95 = 991.6 kg m-1), the "
-        "lowest design-level Q95 is 393.4 kg m-1 (24x32d1; L_med = 150.1 kg m-1, S_med = "
-        "230.6 kg m-1), and the highest relaxed reliability P(Sevent,max <= 200 kg m-1) is "
-        "0.480 (24x38d1; Wilson 95% CI 0.385-0.577) (Fig. 9a, c, d).",
+        f"Sevent,max is {s5_row['u_des_lgap_min_s_med']:.1f} kg m-1 (24x41d1; L_med = 98.4 kg "
+        "m-1, Q95 = 991.6 kg m-1), the lowest design-level Q95 is "
+        f"{s5_row['u_des_lgap_min_s_q95']:.1f} kg m-1 (24x32d1; L_med = 150.1 kg m-1, S_med "
+        "= 230.6 kg m-1), the highest pre-specified relaxed joint attainment Pint,250 is "
+        f"{b1['best_uniform_joint_250_prespecified']['p']:.3f} "
+        f"({b1['best_uniform_joint_250_prespecified']['k']}/100; "
+        f"{b1['best_uniform_joint_250_prespecified']['segments']}; Wilson 95% CI "
+        f"{b1['best_uniform_joint_250_prespecified']['wilson_95_ci'][0]:.3f}-"
+        f"{b1['best_uniform_joint_250_prespecified']['wilson_95_ci'][1]:.3f}), and the "
+        "highest supplemental relaxed joint attainment Pint,200 is "
+        f"{b1['best_uniform_joint_200_supplemental']['p']:.3f} "
+        f"({b1['best_uniform_joint_200_supplemental']['k']}/100; "
+        f"{b1['best_uniform_joint_200_supplemental']['segments']}; Wilson 95% CI "
+        f"{b1['best_uniform_joint_200_supplemental']['wilson_95_ci'][0]:.3f}-"
+        f"{b1['best_uniform_joint_200_supplemental']['wilson_95_ci'][1]:.3f}; "
+        f"{b0['best_uniform_joint_200_supplemental']['p']:.3f} with zero boundary buffer) "
+        "(Fig. 9a, c, d).",
         style="Normal",
     )
     _insert_para_before(
         p_disc,
-        "Deliberately graded designs retain a substantial advantage in both intermediate "
-        "reliability and release containment under paired spatial variability, while showing "
-        "pronounced worst-case tail sensitivity (Table 4; Fig. 9b-d). Under S5_combined_mid, "
-        "among the 58 graded designs with median Lmax inside the gap, the highest strict "
-        "reliability and lowest median release are achieved by 5x12d0;6x4d0;6x2d0;3x5d0;4x17d0 "
-        "(Pint = 0.590, Wilson 95% CI 0.492-0.681; L_med = 5,312.3 kg m-1, S_med = 28.7 kg "
-        "m-1, Q95 = 316.8 kg m-1), whereas the lowest design-level Q95 and highest relaxed "
-        "reliability are achieved by a distinct joint-graded design "
-        "(3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0; Pint = 0.530, P(Sevent,max <= "
-        "200 kg m-1) = 0.940, Wilson 95% CI 0.875-0.972, L_med = 5,595.5 kg m-1, S_med = "
-        "89.1 kg m-1, Q95 = 202.2 kg m-1). Physically, these designs decouple an upslope "
-        "high-resistance retention zone from a short smooth eave release zone, capping typical "
-        "events to the snow stored near the eave. Because maxima selected over a 185-design "
-        "catalog are subject to optimistic selection bias and exploratory Monte Carlo error, "
-        "the top graded candidates and matched uniform comparators were re-tested on 20 "
-        "independent held-out paired realizations at 24 cells (dt = 1.0 h and 0.25 h) and "
-        "48 cells (dt = 1.0 h): timestep refinement gave 100% classification agreement "
-        "(median relative dS <= 0.08%), and grid doubling gave 90-100% strict classification "
-        "agreement with unchanged Pint for both top graded designs (0.65 and 0.60) versus "
-        "0.00 for all three uniform comparators, although point-wise realization differences "
-        "of 5.6-12.3% (median) near discrete failure thresholds preclude claiming full "
-        "point-wise spatial grid convergence. Nevertheless, 100% of the 65 nominal shedding "
-        "intermediate graded designs exceed the strict 91.9 kg m-1 ceiling at Q95 under "
-        "S5_combined_mid (median Q95 = 877.7 kg m-1), and marginal geometry-only designs "
+        "Deliberately graded designs retain a substantial advantage in both joint "
+        "intermediate reliability and median release containment under paired spatial "
+        "variability, while showing pronounced upper-tail (Q95) sensitivity (Table 4; Fig. "
+        "9b-d). Under S5_combined_mid, among the 58 graded designs with median Lmax inside "
+        "the gap, the highest strict joint reliability and lowest median release are achieved "
+        f"by {b1['best_graded_strict_joint']['segments']} "
+        f"(Pint = {b1['best_graded_strict_joint']['p']:.3f}, "
+        f"{b1['best_graded_strict_joint']['k']}/100, Wilson 95% CI "
+        f"{b1['best_graded_strict_joint']['wilson_95_ci'][0]:.3f}-"
+        f"{b1['best_graded_strict_joint']['wilson_95_ci'][1]:.3f}; "
+        f"L_med = {b1['best_graded_strict_joint']['l_med']:,.1f} kg m-1, "
+        f"S_med = {b1['best_graded_strict_joint']['s_med']:.1f} kg m-1, "
+        f"Q95 = {b1['best_graded_strict_joint']['s_q95']:.1f} kg m-1), whereas the lowest "
+        "design-level Q95 and highest relaxed joint reliability are achieved by a distinct "
+        f"joint-graded design ({b1['best_graded_joint_250_prespecified']['segments']}; "
+        f"Pint = 0.530, pre-specified Pint,250 = "
+        f"{b1['best_graded_joint_250_prespecified']['p']:.3f} "
+        f"[{b1['best_graded_joint_250_prespecified']['k']}/100, Wilson 95% CI "
+        f"{b1['best_graded_joint_250_prespecified']['wilson_95_ci'][0]:.3f}-"
+        f"{b1['best_graded_joint_250_prespecified']['wilson_95_ci'][1]:.3f}], supplemental "
+        f"Pint,200 = {b1['best_graded_joint_200_supplemental']['p']:.3f} "
+        f"[{b1['best_graded_joint_200_supplemental']['k']}/100, Wilson 95% CI "
+        f"{b1['best_graded_joint_200_supplemental']['wilson_95_ci'][0]:.3f}-"
+        f"{b1['best_graded_joint_200_supplemental']['wilson_95_ci'][1]:.3f}], "
+        f"L_med = {b1['best_graded_joint_250_prespecified']['l_med']:,.1f} kg m-1, "
+        f"S_med = {b1['best_graded_joint_250_prespecified']['s_med']:.1f} kg m-1, "
+        f"Q95 = {b1['best_graded_joint_250_prespecified']['s_q95']:.1f} kg m-1). These "
+        "per-design intervals quantify Monte Carlo uncertainty over the 100 exploratory "
+        "realizations for each selected design rather than catalog-wide guarantees or "
+        "empirical roof probabilities. Physically, these designs decouple an upslope "
+        "high-resistance retention zone from a short smooth eave release zone, capping "
+        "typical events to snow stored near the eave. Because catalog maxima are subject to "
+        "selection bias, 6 representative designs (three graded, three uniform comparators) "
+        "were re-tested on 20 independent held-out paired realizations in two separate "
+        "single-factor refinement checks: dt = 0.25 h at 24 cells gave 100% strict and "
+        "relaxed classification agreement (median relative dS <= 0.08%), and 48 cells at "
+        "dt = 1.0 h gave 90-100% strict classification agreement with unchanged Pint for "
+        "both top graded designs (0.65 and 0.60) versus 0.00 for all three uniform "
+        "comparators, although point-wise realization differences of 5.6-12.3% (median) near "
+        "discrete failure thresholds preclude claiming full point-wise spatial grid "
+        "convergence. Nevertheless, 100% of the 65 nominal shedding intermediate graded "
+        "designs exceed the strict 91.9 kg m-1 ceiling at the 95th percentile (Q95, which is "
+        "neither a maximum nor a worst-case guarantee; median Q95 = "
+        f"{s5_row['g_r1_int_med_s_q95']:.1f} kg m-1), and marginal geometry-only designs "
         "(e.g., 20x5d0;4x16d0) suffer large tail excursions (S_med = 49.5 kg m-1, Q95 = "
         "3,600.9 kg m-1) when local friction drops destabilize the upslope zone.",
         style="Normal",
@@ -513,12 +575,16 @@ def build_clean_manuscript() -> Path:
         "(S6_long, ell = 6.0 m, 0.700) because metre-scale weak patches more readily trigger "
         "upslope release. Positive friction-adhesion correlation (S7, Pint = 0.580) closely "
         "resembles S5_mid, while combining within-roof heterogeneity with roof-wide "
-        "uncertainty (S8) lowers max Pint to 0.380 (uniform 0.000) while preserving median "
-        "and Q95 containment advantages (77.3 vs 217.6 kg m-1 median; 306.2 vs 473.5 kg m-1 "
-        "Q95). Under severe combined variability (S5_high), however, graded Q95 hypervolume "
-        "gain collapses to +0.0000 and minimum graded Q95 (441.4 kg m-1) slightly exceeds "
-        "uniform Q95 (432.9 kg m-1), defining a clear upper variability boundary beyond which "
-        "worst-case release containment is lost.",
+        f"uncertainty (S8) lowers max Pint to {s8_row['g_des_max_p_int_strict']:.3f} "
+        f"(uniform 0.000) while preserving median and Q95 containment advantages "
+        f"({s8_row['g_des_lgap_min_s_med']:.1f} vs {s8_row['u_des_lgap_min_s_med']:.1f} kg "
+        f"m-1 median; {s8_row['g_des_lgap_min_s_q95']:.1f} vs "
+        f"{s8_row['u_des_lgap_min_s_q95']:.1f} kg m-1 Q95). Under severe combined variability "
+        f"(S5_high), however, graded Q95 hypervolume gain collapses to "
+        f"{s5_hi['hv_delta_q95']:+.4f} at reported precision and minimum graded Q95 "
+        f"({s5_hi['g_des_lgap_min_s_q95']:.1f} kg m-1) slightly exceeds uniform Q95 "
+        f"({s5_hi['u_des_lgap_min_s_q95']:.1f} kg m-1), defining an upper variability "
+        "boundary beyond which upper-tail (Q95) release containment is lost.",
         style="Normal",
     )
 
@@ -526,16 +592,19 @@ def build_clean_manuscript() -> Path:
         p_disc,
         "Table 4. Paired within-roof spatial variability summary across scenarios S0-S8 "
         "(132 uniform and 185 unique nondominated graded designs; common random fields). "
-        "Note: min S_med and min S_Q95 are reported over eligible designs with median Lmax "
-        "in (92.9, 6,416.0) kg m-1 and may correspond to different individual designs.",
+        "Note: Pint is strict joint reliability (Lmax in (92.9, 6,416.0) kg m-1, total shed > "
+        "1 kg m-1, and Sevent,max <= 91.9 kg m-1); Pint,250 is pre-specified relaxed joint "
+        "reliability (same Lmax band and Sevent,max <= 250 kg m-1). Min S_med and min S_Q95 "
+        "are reported over eligible designs with median Lmax in the gap and may correspond "
+        "to different individual designs.",
         style="Heading 3",
     )
     t4_headers = [
         "Scenario",
         "N",
         "U frac L-gap",
-        "U max Pint",
-        "G max Pint",
+        "U / G max Pint",
+        "U / G max Pint,250",
         "U min S_med",
         "G min S_med",
         "U min S_Q95",
@@ -549,8 +618,8 @@ def build_clean_manuscript() -> Path:
                 str(r["scenario"]),
                 str(int(r["n_realizations"])),
                 f"{r['u_real_frac_lgap']:.3f}",
-                f"{r['u_des_max_p_int_strict']:.3f}",
-                f"{r['g_des_max_p_int_strict']:.3f}",
+                f"{r['u_des_max_p_int_strict']:.3f} / {r['g_des_max_p_int_strict']:.3f}",
+                f"{r['u_des_max_p_int_250']:.3f} / {r['g_des_max_p_int_250']:.3f}",
                 f"{r['u_des_lgap_min_s_med']:.1f}",
                 f"{r['g_des_lgap_min_s_med']:.1f}",
                 f"{r['u_des_lgap_min_s_q95']:.1f}",
@@ -563,7 +632,7 @@ def build_clean_manuscript() -> Path:
         p_disc,
         t4_headers,
         t4_rows,
-        col_widths_in=[1.35, 0.35, 0.55, 0.50, 0.50, 0.58, 0.58, 0.58, 0.58, 0.93],
+        col_widths_in=[1.15, 0.30, 0.48, 0.72, 0.72, 0.54, 0.54, 0.54, 0.54, 0.97],
     )
     _insert_image_before(p_disc, FIG_DIR / "figure_9_spatial_variability.png", width_in=6.3)
     _insert_para_before(
@@ -571,16 +640,33 @@ def build_clean_manuscript() -> Path:
         "Figure 9. Paired within-roof spatial variability results. (a) Design-level median "
         "(Lmax, Sevent,max) under S5_combined_mid (N = 100) relative to the homogeneous "
         "uniform Lmax gap (shaded) and 91.9 kg m-1 release ceiling (dashed). (b) Maximum "
-        "design-level strict intermediate reliability Pint (<= 91.9 kg m-1) and relaxed "
-        "reliability P(<= 200 kg m-1) across all 12 scenarios S0-S8 (uniform Pint = 0.000 in "
-        "all scenarios). (c) Empirical CDF of conditional realization-level Sevent,max "
-        "whenever Lmax lies inside the intermediate gap under S5_combined_mid. (d) Minimum "
-        "design-level median and Q95 Sevent,max among eligible intermediate designs across "
-        "variability intensity (S0, S5_low, S5_mid, S5_high, S8).",
+        "design-level strict joint intermediate reliability Pint (<= 91.9 kg m-1) and "
+        "pre-specified relaxed joint reliability Pint,250 (Lmax in gap and Sevent,max <= 250 "
+        "kg m-1) across all 12 scenarios S0-S8 (uniform strict Pint = 0.000 in all scenarios). "
+        "(c) Empirical CDF of conditional realization-level Sevent,max whenever Lmax lies "
+        "inside the intermediate gap under S5_combined_mid, with 91.9 (ceiling), 200 "
+        "(supplemental) and 250 kg m-1 (pre-specified) markers. (d) Minimum design-level "
+        "median and Q95 Sevent,max among eligible intermediate designs across variability "
+        "intensity (S0, S5_low, S5_mid, S5_high, S8); distinct symbols may correspond to "
+        "different individual designs.",
         style="Normal",
     )
 
-    # 7. Discussion & Limitations (Comments 11 & 12 + clean metric wording)
+    # 7. Discussion & Limitations (Comments 11 & 12 + clean metric wording & P097 qualifier)
+    p_art = find_para("Whether the intermediate pairs are physical or artefacts")
+    _set_para_text(
+        p_art,
+        "Within the reduced-order model, three findings indicate that the intermediate pairs "
+        "reflect the model's threshold-and-runout mechanics rather than a single coarse-grid "
+        "setting: they persisted across tested temporal refinement (down to 0.0625 h), spatial "
+        "refinement (48 cells) and 4-12 m span transfer checks (Sections 3.4 and 3.8), and "
+        "they arise from an identifiable mechanism in which an upslope retaining segment "
+        "limits snow released downslope. Their small nominal releases, however, depend on "
+        "segments operating close to failure thresholds and did not survive roof-wide or "
+        "spatial uncertainty at the 95th percentile (Sections 3.6 and 3.9). These states are "
+        "therefore model-derived, threshold-sensitive numerical solutions rather than "
+        "experimentally validated roof behaviours.",
+    )
     p_rev_metric = find_para("The revised metric changes the interpretation")
     _set_para_text(
         p_rev_metric,
@@ -634,14 +720,22 @@ def build_clean_manuscript() -> Path:
     # 8. Conclusions (C12: existence vs feasibility/reliability + explicit conditions)
     p_conc_b = doc.paragraphs[find_para_idx("5. Conclusions") + 1]
     conc_clean = p_conc_b.text.replace(
+        "With a timestep-independent event metric and constructability enforced inside the "
+        "search, constructable uniform roofs in this model either shed nearly all snow or "
+        "retained all of it.",
+        "With an event-based physical release metric (defined without direct dependence on "
+        "timestep width) and constructability enforced inside the search, the homogeneous "
+        "nondominated front of constructable uniform roofs in this model split into "
+        "high-release shedding roofs and full-retention roofs.",
+    ).replace(
         "The timestep sensitivity of the submitted version arose mainly from the per-step "
         "release metric and largely disappeared with the event metric; the loss of "
         "intermediate trade-offs after post hoc mapping arose from applying constructability "
         "after a continuous search and did not occur when the rules were enforced during "
         "the search. ",
-        "Using a physical-event release metric avoids the timestep sensitivity of per-step "
-        "release definitions, and enforcing constructability inside the optimisation search "
-        "avoids the loss of intermediate trade-offs caused by post hoc discretisation. ",
+        "Using an event-based physical release metric avoids the step-width dependence of "
+        "per-step release definitions, and enforcing constructability inside the optimisation "
+        "search avoids the loss of intermediate trade-offs caused by post hoc discretisation. ",
     )
     _set_para_text(
         p_conc_b,
@@ -650,20 +744,26 @@ def build_clean_manuscript() -> Path:
         "in a reduced-order model must be distinguished from establishing their physical "
         "feasibility and practical reliability. When identical within-roof spatial variability "
         "in snowfall, friction and adhesion is applied to both uniform and graded roofs (12 "
-        "paired scenarios, S0-S8), nominally uniform roofs never achieve reliable low-release "
-        "intermediate control (0 of 13,200 realizations in S5_combined_mid; max Pint = 0.000 "
-        "across all scenarios; conditional median Sevent,max = 437.5 kg m-1). Deliberate "
-        "spatial grading retains meaningful benefits specifically under three conditions: "
-        "(i) spatial heterogeneity remains low to moderate (S1-S4, S5_low, S5_mid, S6-S8), "
-        "(ii) the roof profile structurally decouples an upslope high-resistance retention "
-        "zone from a short smooth eave zone (achieving Pint up to 0.590, P(Sevent,max <= "
-        "200 kg m-1) up to 0.940 and median release down to 28.7 kg m-1 vs 185.0 kg m-1 for "
-        "uniform), and (iii) design targets accept median or relaxed-tail risk reduction "
-        "rather than strict worst-case (Q95) guarantees, which fail across all 65 nominal "
-        "intermediate graded designs under moderate-to-high spatial variability. Passive "
-        "spatial grading is therefore a partially robust, conditional screening concept whose "
-        "practical deployment requires experimental measurement of snow-roof interface "
-        "properties and full-scale validation.",
+        "paired scenarios, S0-S8), no uniform design-realization entry met the strict joint "
+        "low-release intermediate criterion (0 of 13,200 paired entries in S5_combined_mid; max "
+        "Pint = 0.000 across all scenarios; conditional median Sevent,max = 437.5 kg m-1). "
+        "Deliberate spatial grading retains meaningful benefits specifically under three "
+        "conditions: (i) spatial heterogeneity remains low to moderate (S1-S4, S5_low, "
+        "S5_mid, S6-S8), (ii) the roof profile structurally decouples an upslope "
+        "high-resistance retention zone from a short smooth eave zone (achieving strict joint "
+        f"Pint up to {b1['best_graded_strict_joint']['p']:.3f}, pre-specified relaxed joint "
+        f"Pint,250 up to {b1['best_graded_joint_250_prespecified']['p']:.3f} vs "
+        f"{b1['best_uniform_joint_250_prespecified']['p']:.3f} uniform, supplemental Pint,200 "
+        f"up to {b1['best_graded_joint_200_supplemental']['p']:.3f} vs "
+        f"{b1['best_uniform_joint_200_supplemental']['p']:.3f} uniform, and median release "
+        f"down to {s5_row['g_des_lgap_min_s_med']:.1f} vs {s5_row['u_des_lgap_min_s_med']:.1f} "
+        "kg m-1 for uniform across distinct designs), and (iii) design targets accept median "
+        "or relaxed-tail risk reduction rather than strict upper-tail (95th-percentile, Q95) "
+        "containment, which is exceeded across all 65 nominal shedding intermediate graded "
+        "designs under moderate-to-high spatial variability. Passive spatial grading is "
+        "therefore a partially robust, conditional screening concept whose practical "
+        "deployment requires experimental measurement of snow-roof interface properties and "
+        "full-scale validation.",
     )
 
     # 9. Single-author Declarations (zero dispensing contamination)
@@ -793,10 +893,10 @@ def build_highlights() -> Path:
         r.font.color.rgb = RGBColor(0, 0, 0)
     bullets = [
         "Paired within-roof spatial variability tested across 317 roofs and 12 scenarios.",
-        "Uniform roofs never reach low-release intermediate control (0/13,200; Pint=0.00).",
-        "Graded roofs reach Pint=0.59 and median release 28.7 kg/m vs 185.0 for uniform.",
-        "Strict Q95 containment fails for all 65 nominal graded roofs under S5 variability.",
-        "Passive grading is a conditional screening concept requiring roof-scale validation.",
+        "0/13,200 paired uniform entries met strict joint low-release control (Pint=0.00).",
+        "Graded roofs reach joint Pint=0.59, Pint,250=0.97 vs 0.69 uniform, S_med=28.7.",
+        "All 65 nominal graded roofs exceed 91.9 kg/m at Q95 under moderate variability.",
+        "Passive grading is a conditional screening concept needing roof-scale validation.",
     ]
     for b in bullets:
         assert len(b) <= 85, f"Highlight exceeds 85 chars ({len(b)}): {b}"
@@ -825,34 +925,37 @@ def build_cover_letter() -> Path:
             "Science and Technology."
         ),
         (
-            "I sincerely thank Reviewer 2 for recommending acceptance and Reviewer 1 for a "
-            "thoughtful, technically penetrating review that directly strengthened the "
-            "physical rigour of this work. Reviewer 1 raised the central physical question "
-            "of whether the uniform retention-release gap reflects genuine sliding mechanics "
-            "or homogeneous material assumptions, alongside 11 targeted points on scope, "
-            "model provenance, figure clarity, roof-length transfer interpretation and "
-            "practical significance."
+            "I sincerely thank Reviewer 2 for the positive evaluation and recommendation of "
+            "acceptance, and Reviewer 1 for a thoughtful, technically penetrating review that "
+            "directly strengthened the physical rigour of this work. Reviewer 1 raised the "
+            "central physical question of whether the uniform retention-release gap reflects "
+            "genuine sliding mechanics or homogeneous material assumptions, alongside 11 "
+            "targeted points on scope, model provenance, figure clarity, roof-length transfer "
+            "interpretation and practical significance."
         ),
         (
             "To test Reviewer 1's core hypothesis rigorously and without presupposing a "
             "favourable outcome, I added a paired common-random-field within-roof spatial "
             "variability analysis across all 132 constructable uniform designs and 185 "
             "unique nondominated graded designs over 12 scenarios (S0-S8; 190,517 "
-            "design-realization pairs; 571,551 winter simulations), together with an "
-            "independent held-out paired fine-grid (48-cell) and fine-timestep (0.25-h) "
-            "stability check. The results provide a clear, nuanced physical answer: although "
-            "nearly half of feasible uniform roofs occupy the intermediate retained-load "
-            "band via large episodic slides, 0 of 13,200 uniform realizations in the primary "
-            "combined-variability scenario achieve low-release intermediate control "
-            "(Sevent,max <= 91.9 kg m-1; Pint = 0.000 across all 12 scenarios). Deliberate "
-            "spatial grading retains a substantial advantage in intermediate reliability "
-            "(Pint up to 0.590; P(Sevent,max <= 200 kg m-1) up to 0.940) and median release "
-            "containment (down to 28.7 vs 185.0 kg m-1 for uniform), but loses strict "
-            "worst-case (Q95) containment across all 65 nominal intermediate graded designs "
-            "under moderate-to-high variability. The manuscript has been revised throughout "
-            "to reflect this conditional, physically grounded interpretation, remove all "
-            "internal revision-history prose, clarify Eq. (3) provenance and Coulomb-adhesion "
-            "scope, revise Figures 1-3 and add Table 4 and Figure 9."
+            "design-realization pairs; 571,551 winter simulations), together with two "
+            "separate single-factor held-out stability checks (48 cells at dt = 1.0 h, and "
+            "dt = 0.25 h at 24 cells). The results provide a clear, nuanced physical answer: "
+            "although nearly half of feasible uniform roofs occupy the intermediate "
+            "retained-load band via large episodic slides, 0 of 13,200 paired uniform "
+            "design-realization entries in the primary combined-variability scenario met the "
+            "strict joint low-release intermediate criterion (Sevent,max <= 91.9 kg m-1; "
+            "Pint = 0.000 across all 12 scenarios). Deliberate spatial grading retains a "
+            "substantial advantage in joint intermediate reliability (strict Pint up to "
+            "0.590; pre-specified relaxed joint Pint,250 up to 0.970 vs 0.690 uniform; "
+            "supplemental Pint,200 up to 0.940 vs 0.480 uniform) and median release "
+            "containment (down to 28.7 vs 185.0 kg m-1 for uniform across distinct designs), "
+            "but loses strict upper-tail (95th-percentile, Q95) containment across all 65 "
+            "nominal shedding intermediate graded designs under moderate-to-high variability. "
+            "The manuscript has been revised throughout to reflect this conditional, "
+            "physically grounded interpretation, remove all internal revision-history prose, "
+            "clarify Eq. (3) provenance and Coulomb-adhesion scope, revise Figures 1-3 and "
+            "add Table 4 and Figure 9."
         ),
         (
             "I confirm that this manuscript is original, has not been published elsewhere, "

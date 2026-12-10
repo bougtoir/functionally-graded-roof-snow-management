@@ -1,13 +1,43 @@
 {
   "primary_scenario": "S5_combined_mid",
+  "freeze_source": "revision_r2/R2_SPATIAL_VARIABILITY_FREEZE.yaml",
+  "frozen_gate_formula": "(C1 OR C2) AND C3",
+  "c3_proxy_note": "The frozen specification phrases C3 as 'retaining-segment release (> 91.86 kg/m) in > 25% of spatial realizations'. Because simulate_v2 outputs eave-level S_event,max rather than per-segment release origin, S_event,max > 91.86004078474303 kg/m is used as the eave-level proxy; per-segment collapse origin is not directly tracked.",
+  "uniform_shedding_reference_set": {
+    "definition": "R1 homogeneous uniform shedding front (S0 L_max <= 91.86004078474303 kg/m)",
+    "n_designs": 26,
+    "min_s_q95_kg_per_m": 1367.7782872815908
+  },
+  "r1_intermediate_graded_set_primary_65": {
+    "definition": "S0 graded designs in strict interior L_max band with total_shed > 1.0 kg/m and S_event,max <= 91.86004078474303",
+    "n_designs": 65,
+    "median_s_q95_kg_per_m": 877.7013176570075,
+    "n_designs_q95_gt_ceil": 65,
+    "frac_designs_q95_gt_ceil": 1.0,
+    "n_designs_exceed_ceil_gt_25pct_reals": 65,
+    "frac_designs_exceed_ceil_gt_25pct_reals": 1.0
+  },
+  "r1_intermediate_graded_set_open_68": {
+    "definition": "S0 graded designs with open-interval L_max in (91.86, 6416.97) and S_event,max <= 91.86 (includes 3 full-retention boundary ties)",
+    "n_designs": 68,
+    "median_s_q95_kg_per_m": 861.3683518421544,
+    "n_designs_exceed_ceil_gt_25pct_reals": 65,
+    "frac_designs_exceed_ceil_gt_25pct_reals": 0.9558823529411765
+  },
   "u_des_max_p_int_strict": 0.0,
   "g_des_max_p_int_strict": 0.59,
-  "g_r1_int_med_s_q95": 877.7013176570075,
-  "u_shed_min_s_q95": 1367.7782872815908,
-  "g_r1_int_frac_q95_gt_ceil": 1.0,
-  "gate_c1_p_int_collapse": false,
-  "gate_c2_med_q95_gt_u_shed": false,
-  "gate_c3_frac_q95_gt_ceil_gt_0p70": true,
+  "gate_primary_65": {
+    "gate_c1_p_int_lt_uniform_plus_0p10": false,
+    "gate_c2_med_graded_q95_gt_min_uniform_shed_q95": false,
+    "gate_c3_gt_50pct_designs_exceed_ceil_in_gt_25pct_reals": true,
+    "branch_b_triggered": false
+  },
+  "gate_sensitivity_open_68": {
+    "gate_c1_p_int_lt_uniform_plus_0p10": false,
+    "gate_c2_med_graded_q95_gt_min_uniform_shed_q95": false,
+    "gate_c3_gt_50pct_designs_exceed_ceil_in_gt_25pct_reals": true,
+    "branch_b_triggered": false
+  },
   "branch_b_triggered": false,
-  "outcome": "Outcome B (Nuanced / Partially Robust)"
+  "scientific_outcome_classification": "Outcome B (Nuanced / Partially Robust)"
 }
