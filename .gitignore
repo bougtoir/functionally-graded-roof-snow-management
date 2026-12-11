@@ -8,3 +8,6 @@ __pycache__/
 logs/*.log
 checkpoints/*.pkl
 data/raw/external/
+private/
+*.so
+results/r2/checkpoints/

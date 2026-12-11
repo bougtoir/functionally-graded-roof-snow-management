@@ -1,0 +1,170 @@
+{
+  "primary_scenario": "S5_combined_mid",
+  "n_realizations": 100,
+  "n_uniform_designs": 132,
+  "n_graded_designs": 185,
+  "three_winter_aggregation": "worst-case (max) across cold_persistent, maritime_warming, severe_inland per design-realization",
+  "r1_reference_bounds": {
+    "gap_lo_kg_per_m": 91.86004078474303,
+    "gap_hi_kg_per_m": 6416.968009642465,
+    "s_ceil_kg_per_m": 91.86004078474303
+  },
+  "buffer_variants": {
+    "buffer_1p0": {
+      "l_buffer_kg_per_m": 1.0,
+      "uniform_pooled_lgap": {
+        "numerator": 6160,
+        "denominator": 13200,
+        "fraction": 0.4666666666666667
+      },
+      "uniform_pooled_strict_joint": {
+        "numerator": 0,
+        "denominator": 13200,
+        "note": "132 designs x 100 common-random-field realizations (paired, NOT 13,200 independent Bernoulli trials)."
+      },
+      "best_graded_strict_joint": {
+        "segments": "5x12d0;6x4d0;6x2d0;3x5d0;4x17d0",
+        "k": 59,
+        "n": 100,
+        "p": 0.59,
+        "wilson_95_ci": [
+          0.4920143005341078,
+          0.6813268697886348
+        ],
+        "l_med": 5312.259274537726,
+        "s_med": 28.707729580264093,
+        "s_q95": 316.82138077752785
+      },
+      "best_graded_joint_250_prespecified": {
+        "segments": "3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0",
+        "k": 97,
+        "n": 100,
+        "p": 0.97,
+        "wilson_95_ci": [
+          0.9154806357094724,
+          0.9897454759759611
+        ],
+        "l_med": 5595.518840066357,
+        "s_med": 89.14318407400373,
+        "s_q95": 202.20303956170025
+      },
+      "best_uniform_joint_250_prespecified": {
+        "segments": "24x34d1",
+        "k": 69,
+        "n": 100,
+        "p": 0.69,
+        "wilson_95_ci": [
+          0.5937394428051057,
+          0.7722030278762395
+        ],
+        "l_med": 134.8474980126119,
+        "s_med": 207.10966047866162,
+        "s_q95": 441.6420598151909
+      },
+      "best_graded_joint_200_supplemental": {
+        "segments": "3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0",
+        "k": 94,
+        "n": 100,
+        "p": 0.94,
+        "wilson_95_ci": [
+          0.8752318455410406,
+          0.9722138760368118
+        ],
+        "l_med": 5595.518840066357,
+        "s_med": 89.14318407400373,
+        "s_q95": 202.20303956170025
+      },
+      "best_uniform_joint_200_supplemental": {
+        "segments": "24x38d1",
+        "k": 48,
+        "n": 100,
+        "p": 0.48,
+        "wilson_95_ci": [
+          0.384645517580519,
+          0.5768342223477603
+        ],
+        "l_med": 111.13124704936283,
+        "s_med": 200.34379489017348,
+        "s_q95": 822.8147698389992
+      }
+    },
+    "buffer_0p0": {
+      "l_buffer_kg_per_m": 0.0,
+      "uniform_pooled_lgap": {
+        "numerator": 6201,
+        "denominator": 13200,
+        "fraction": 0.4697727272727273
+      },
+      "uniform_pooled_strict_joint": {
+        "numerator": 0,
+        "denominator": 13200,
+        "note": "132 designs x 100 common-random-field realizations (paired, NOT 13,200 independent Bernoulli trials)."
+      },
+      "best_graded_strict_joint": {
+        "segments": "5x12d0;6x4d0;6x2d0;3x5d0;4x17d0",
+        "k": 59,
+        "n": 100,
+        "p": 0.59,
+        "wilson_95_ci": [
+          0.4920143005341078,
+          0.6813268697886348
+        ],
+        "l_med": 5312.259274537726,
+        "s_med": 28.707729580264093,
+        "s_q95": 316.82138077752785
+      },
+      "best_graded_joint_250_prespecified": {
+        "segments": "3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0",
+        "k": 97,
+        "n": 100,
+        "p": 0.97,
+        "wilson_95_ci": [
+          0.9154806357094724,
+          0.9897454759759611
+        ],
+        "l_med": 5595.518840066357,
+        "s_med": 89.14318407400373,
+        "s_q95": 202.20303956170025
+      },
+      "best_uniform_joint_250_prespecified": {
+        "segments": "24x34d1",
+        "k": 69,
+        "n": 100,
+        "p": 0.69,
+        "wilson_95_ci": [
+          0.5937394428051057,
+          0.7722030278762395
+        ],
+        "l_med": 134.8474980126119,
+        "s_med": 207.10966047866162,
+        "s_q95": 441.6420598151909
+      },
+      "best_graded_joint_200_supplemental": {
+        "segments": "3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0",
+        "k": 94,
+        "n": 100,
+        "p": 0.94,
+        "wilson_95_ci": [
+          0.8752318455410406,
+          0.9722138760368118
+        ],
+        "l_med": 5595.518840066357,
+        "s_med": 89.14318407400373,
+        "s_q95": 202.20303956170025
+      },
+      "best_uniform_joint_200_supplemental": {
+        "segments": "24x39d1",
+        "k": 50,
+        "n": 100,
+        "p": 0.5,
+        "wilson_95_ci": [
+          0.4038315303659956,
+          0.5961684696340044
+        ],
+        "l_med": 105.78010507814332,
+        "s_med": 197.59098080243712,
+        "s_q95": 839.848032776065
+      }
+    }
+  }
+}
