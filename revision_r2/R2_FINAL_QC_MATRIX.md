@@ -11,9 +11,10 @@
 | G7 | Formatting QC (Times New Roman 12 pt body / 10 pt captions, black text, 6 native OMML Eqs, 4 tables incl. `P_int,250`, 9 figures incl. updated Fig. 9, 35 Crossref-verified refs) | **PASS** | Rendered 28-page PDF visually inspected (`page-01.png`, `page-19.png`, `page-20.png`, `page-23.png`) |
 | G8 | Tracked DOCX red insertions / blue strikethrough deletions & accepted text == clean text | **PASS (基準確認待ち — BASELINE PENDING AUTHOR CONFIRMATION)** | `189` `<w:ins>`, `160` `<w:del>`, `0` accepted-text mismatches; diffed vs `manuscript_R1_author_year_citations_ONLY.docx` (`SHA-256: 6262bd7917dac79b...`) |
 | G9 | Unit tests (incl. 11 new metric & gate tests), spatial tests, C-kernel equivalence, Ruff lint | **PASS** | `pytest`: `61 passed`; `ruff check`: `All checks passed!` |
-| G10 | Closeout submission ZIP (`CRST_R2_SUBMISSION_CLOSEOUT.zip`, preserving both prior ZIPs untouched), CRC, manifest, SHA-256, zero confidential files in public Git | **PASS** | `private/r2_deliverables/CRST_R2_SUBMISSION_CLOSEOUT.zip` (`private/` gitignored) |
+| G10 | Author-check submission ZIP (`CRST_R2_SUBMISSION_AUTHOR_CHECK.zip`, preserving all 3 prior ZIPs untouched; excluding unconfirmed tracked DOCX from `01_submission/`), CRC, manifest, per-file SHA-256, zero R2 confidential files in public Git | **PASS (AUTHOR CHECK)** | `private/r2_deliverables/CRST_R2_SUBMISSION_AUTHOR_CHECK.zip` (`private/` gitignored) |
 
-**Separated Final Status**:
+**Separated Final Status (`CONDITIONAL READY`)**:
 - **Scientific open points (C2 provenance & Branch B sensitivity)**: **PASS**
-- **Public reproducibility (clean-clone verified on candidate branch)**: **PASS (CANDIDATE BRANCH; NOT YET MERGED TO `main`)**
-- **Tracked-change DOCX baseline**: **PENDING (`基準確認待ち`)**
+- **Public reproducibility (fresh clean-clone verified at `2f9c932` / fixed commit `575debc`)**: **PASS (CANDIDATE BRANCH; NOT YET MERGED TO `main`)**
+- **Tracked-change DOCX baseline**: **PENDING (`基準確認待ち`; excluded from `01_submission/`)**
+- **Author declarations & cover-letter date**: **PENDING (AUTHOR FINAL CHECK)**

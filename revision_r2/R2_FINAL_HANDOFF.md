@@ -3,10 +3,11 @@
 - **Manuscript**: `CRST-D-26-01129` (*Cold Regions Science and Technology*, Round 2 Revision)
 - **Branch / PR**: `devin/1796800107-crst-r2-revision` ([PR #3](https://github.com/bougtoir/functionally-graded-roof-snow-management/pull/3), open, not merged)
 
-## 0. Separated Closeout Status
+## 0. Separated Closeout Status (**CONDITIONAL READY**)
 - **Scientific open points (including C2 provenance & Branch B sensitivity)**: **PASS**
-- **Public repository reproducibility (verified by clean-clone reproduction on candidate commit)**: **PASS (CANDIDATE BRANCH; NOT YET MERGED TO `main`)**
-- **Tracked-change DOCX baseline**: **PENDING (`基準確認待ち`)** — candidate `manuscript_R1_author_year_citations_ONLY.docx` (`SHA-256: 6262bd7917dac79b...`) has `0` accepted-text mismatches vs clean R2, but author confirmation that it is the exact Editorial Manager submitted R1 file is still pending.
+- **Public repository reproducibility (fresh clean-clone verified at `2f9c932` / fixed computation commit `575debc`)**: **PASS (CANDIDATE BRANCH; NOT YET MERGED TO `main`)**
+- **Tracked-change DOCX baseline**: **PENDING (`基準確認待ち`)** — candidate `manuscript_R1_author_year_citations_ONLY.docx` (`SHA-256: 6262bd7917dac79bfc8eb04afca8450453de7c42e31eabe618f5ad9a94767441`) has `0` accepted-text mismatches vs clean R2, but is **excluded from `01_submission/`** until author confirms identity or supplies the exact Editorial Manager submitted R1 DOCX.
+- **Author declarations (affiliation, funding, COI, AI disclosure, submission date)**: **PENDING (AUTHOR FINAL CHECK)** — existing confirmed declarations preserved; cover letter date left as `[Submission Date — December 2026]` for author confirmation.
 
 ## 1. C2 Provenance Audit & Conservative Bounded Branch B Sensitivity (Closeout)
 - **Pre-result C2 provenance classification**: **`INDETERMINATE_FROM_PRE_RESULT_RECORDS`（当時の情報では確定不能）** (`revision_r2/C2_PROVENANCE_AND_DECISION.md`, `results/r2/C2_REFERENCE_SET_COMPARISON.csv`).
@@ -32,5 +33,6 @@
 - Prior archives preserved untouched:
   - `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL.zip`
   - `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL_CORRECTED.zip` (`SHA-256: a9447f242db1a1b87e09203737306233d7df7a34e8d30f5914af8e79f7fd1a72`)
-- New closeout archive: `private/r2_deliverables/CRST_R2_SUBMISSION_CLOSEOUT.zip` (`01_submission/` + `02_internal_audit/` + `MANIFEST_SHA256.txt`)
-- **Author actions**: (1) Confirm whether `manuscript_R1_author_year_citations_ONLY.docx` is the exact Editorial Manager submitted R1 file (if not, supply the exact file so Tracked DOCX can be regenerated); (2) Final check of single-author Declarations & Cover Letter; (3) Review/merge PR #3 onto `main` and submit via Editorial Manager.
+  - `private/r2_deliverables/CRST_R2_SUBMISSION_CLOSEOUT.zip` (`SHA-256: 1819e9220560df736ad634a313b6fad15d6296aac337f974f2e4cccb902cc156`)
+- New author-check archive: `private/r2_deliverables/CRST_R2_SUBMISSION_AUTHOR_CHECK.zip` (`01_submission/` [excluding unconfirmed tracked DOCX] + `02_internal_audit/` [including provisional tracked DOCX under `provisional_tracked/`] + `MANIFEST_SHA256.txt`)
+- **Author actions**: (1) Supply the exact Editorial Manager submitted R1 DOCX or confirm that `manuscript_R1_author_year_citations_ONLY.docx` (`SHA-256: 6262bd7917dac79bfc8eb04afca8450453de7c42e31eabe618f5ad9a94767441`) is identical so the final tracked DOCX can be certified; (2) Confirm Cover Letter submission date and single-author Declarations; (3) Review/merge PR #3 onto `main`, run the post-merge verification command, and upload via Editorial Manager.
