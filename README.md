@@ -28,6 +28,34 @@ make test
 make all
 ```
 
+### Round 2 spatial variability reproduction (fixed commit `575debca`)
+
+The Round 2 spatial variability analysis, C2 provenance audit, post-hoc Branch B
+sensitivity outputs, and Figures 1–9 are pinned to fixed computational commit
+`575debca912b07a956b815e5eef00aafb9741c76` (merged into `main` via PR #3).
+Parquet snapshots (`results/r2/R2_SPATIAL_VARIABILITY_RAW_RESULTS.parquet` and
+`results/r2/branch_b_sensitivity/branch_b_heldout_raw.parquet`) require
+`pyarrow==19.0.1` alongside the pinned `requirements.txt` dependencies under
+Python 3.11 (verified with Python 3.11.18, `numpy==2.1.3`, `pandas==2.2.3`,
+`pyarrow==19.0.1`). If checking out `575debca912b07a956b815e5eef00aafb9741c76`
+directly, install `pyarrow==19.0.1` in addition to `requirements.txt`.
+
+Zero-recomputation reproduction of tests, summary tables, C2 provenance audit,
+and Figures 1–9 from the committed frozen Parquet snapshots (without rerunning
+NSGA-II or full Monte Carlo simulations):
+
+```bash
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+PYTHONPATH=src .venv/bin/python -m pytest -q
+PYTHONPATH=src .venv/bin/python scripts/r2_analyze_spatial.py
+PYTHONPATH=src .venv/bin/python scripts/r2_c2_provenance_audit.py
+PYTHONPATH=src .venv/bin/python scripts/r2_figures.py
+```
+
+Full from-scratch simulation reruns (`scripts/r2_run_spatial_variability.py`,
+`scripts/r2_branch_b_sensitivity.py`) are separate and not required to reproduce
+the summary tables and figures from the committed Parquet snapshots.
+
 The Makefile exposes the repository's `src/` tree through `PYTHONPATH`, so an
 editable package install is not required for these targets.
 
