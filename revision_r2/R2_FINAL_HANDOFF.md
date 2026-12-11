@@ -1,35 +1,36 @@
-# R2 Final Handoff (Targeted Corrections Synchronized)
+# R2 Final Handoff (C2 Gate Closeout & Submission Package Finalized)
 
 - **Manuscript**: `CRST-D-26-01129` (*Cold Regions Science and Technology*, Round 2 Revision)
-- **Overall Verdict**: **CONDITIONAL READY** (pending author confirmation of exact Editorial Manager submitted R1 DOCX baseline [`基準確認待ち`], single-author declarations review, and PR #3 merge)
 - **Branch / PR**: `devin/1796800107-crst-r2-revision` ([PR #3](https://github.com/bougtoir/functionally-graded-roof-snow-management/pull/3), open, not merged)
 
-## 1. Summary of the 4 Targeted Corrections Applied
+## 0. Separated Closeout Status
+- **Scientific open points (including C2 provenance & Branch B sensitivity)**: **PASS**
+- **Public repository reproducibility (verified by clean-clone reproduction on candidate commit)**: **PASS (CANDIDATE BRANCH; NOT YET MERGED TO `main`)**
+- **Tracked-change DOCX baseline**: **PENDING (`基準確認待ち`)** — candidate `manuscript_R1_author_year_citations_ONLY.docx` (`SHA-256: 6262bd7917dac79b...`) has `0` accepted-text mismatches vs clean R2, but author confirmation that it is the exact Editorial Manager submitted R1 file is still pending.
 
-1. **Design range & Abstract**
-   - Reconciled against `config/production.yaml` and `src/graded_roof/optimization_v2.py`: `8 m`, `1 m` width, `24 cells`, integer slopes `2–45°`, `3` surface classes (`smooth metal`, `aged coated metal`, `rough retention`), `<= 6` transitions / `<= 7` segments `>= 3 cells (1.0 m)`, `|dtheta| <= 12°`; `4 m` and `12 m` are transfer checks, not re-optimizations.
-   - Corrected §3.2 (`20–45°` smooth-metal front; `62/132 = 47.0%` feasible uniform enter `L_max`-only band as dominated designs), Figure 1 caption, and Reviewer Responses (`R1-C1`, `R1-C6`).
-   - Tightened Abstract to **238 words** (target `<= 250` words; not asserted as an official CRST limit).
-2. **Joint attainment metrics, 250 vs 200 kg/m thresholds, and invalid pooled bound**
-   - Recomputed all four metric families directly from `results/r2/R2_SPATIAL_VARIABILITY_RAW_RESULTS.parquet` (`results/r2/metric_definition_audit.json`):
-     - `L_max`-only band (`S5_mid`): `6,160/13,200 = 46.67%` (1 kg/m buffer); `6,201/13,200 = 46.98%` (0 buffer).
-     - Strict joint (`<= 91.86 kg m-1`): graded max `59/100 = 0.590` (`5x12d0;6x4d0;6x2d0;3x5d0;4x17d0`), uniform `0/13,200` paired entries (`P_int = 0.000` across `S0`–`S8`, both buffers).
-     - **Pre-specified** relaxed joint (`<= 250 kg m-1`, per frozen analysis plan): graded max `97/100 = 0.970` (`3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0`) vs uniform `69/100 = 0.690` (`24x39d1`; `0.690` zero-buffer).
-     - **Supplemental** relaxed joint (`<= 200 kg m-1`): graded max `94/100 = 0.940` vs uniform `48/100 = 0.480` (`24x38d1`; `0.500` zero-buffer).
-   - Removed the independence-invalid pooled binomial bound `0.00023`; retained per-design exact 95% Monte Carlo upper bound `0.030` (`N = 100`).
-   - Synchronized Figure 9 (PNG/TIFF/PDF/SVG + CSV), Table 4, Abstract, Methods, Results, Conclusions, Highlights, Cover Letter, Reviewer Responses, and `analysis_deviations.md` (#20).
-3. **Frozen Branch B reoptimization gate**
-   - Re-implemented exact frozen `(C1 OR C2) AND C3` in `scripts/r2_analyze_spatial.py` with 11 unit tests (`tests/test_r2_spatial_metrics_and_gate.py`).
-   - `C1`: `0.590 < 0.000 + 0.10` -> **False**; `C2`: `877.70 > 1367.78` (frozen 26 S0 uniform front shedding designs) -> **False**; `C3`: `65/65 = 100.0% > 50%` (sensitivity `65/68 = 95.59%`; eave-level `S_event,max > 91.86` proxy disclosed) -> **True**; **`branch_b_triggered = False`**.
-   - Saved `results/r2/branch_gate_and_outcome.json` and `results/r2/branch_gate_c3_per_design.csv`; logged prior bug in `analysis_deviations.md` (#21).
-4. **Claim qualification & Tracked DOCX baseline**
-   - Qualified §3.2, §4 (`model-derived` vs physical), §5 (`event-based` metric; `upper-tail Q95`, not worst-case guarantee), and two separate single-factor held-out checks (`48c @ dt=1.0h` and `dt=0.25h @ 24c`).
-   - Tracked DOCX (`manuscript_R2_tracked_FINAL.docx`) verified at `0` accepted-text mismatches against clean R2 (`189` `<w:ins>`, `160` `<w:del>`), but baseline `manuscript_R1_author_year_citations_ONLY.docx` (`SHA-256: 6262bd7917dac79b...`) remains **`基準確認待ち`** pending author confirmation.
+## 1. C2 Provenance Audit & Conservative Bounded Branch B Sensitivity (Closeout)
+- **Pre-result C2 provenance classification**: **`INDETERMINATE_FROM_PRE_RESULT_RECORDS`（当時の情報では確定不能）** (`revision_r2/C2_PROVENANCE_AND_DECISION.md`, `results/r2/C2_REFERENCE_SET_COMPARISON.csv`).
+  - `R2_SPATIAL_VARIABILITY_FREEZE.yaml`, `R2_SPATIAL_VARIABILITY_ANALYSIS_PLAN.md`, `scripts/r2_analyze_spatial.py`, and `results/r2/R2_SPATIAL_VARIABILITY_RAW_RESULTS.parquet` were committed together in `974fba3` (`2026-12-09 07:51:25 UTC`). Neither the YAML nor the plan explicitly defined whether C2 meant the 25-design R1 nondominated uniform shedding front, the 26-design S0 low-retention set (`L_max <= gap_lo`), or all 88 S0 active-shedding uniform designs (`total_shed > 1.0`).
+  - C3 direct `'retaining-segment release'` is **UNOBSERVED** in `simulate_v2` outputs; eave-level `S_event,max > 91.86 kg m-1` is an un-prespecified proxy (`65/65 = 100.0%`, sensitivity `65/68 = 95.59%`).
+- **Dual C2 evaluation (using raw Parquet, unrounded)**:
+  - **25-design R1 front / 26-design S0 low-retention**: `min uniform Q95 = 1367.78 kg m-1` (`24x20d0`) -> `877.70 > 1367.78` is **False** -> `(C1 OR C2) AND C3 = False` (under eave proxy; also False regardless of C3).
+  - **88-design S0 all active-shedding**: `min uniform Q95 = 393.43 kg m-1` (`24x32d1`) -> `877.70 > 393.43` is **True** -> `(C1 OR C2) AND C3 = True` under eave proxy (indeterminate if direct C3 unobserved).
+- **Conservative post-hoc bounded Branch B sensitivity** (`revision_r2/R2_BRANCH_B_SENSITIVITY_SPEC.yaml`, `revision_r2/R2_BRANCH_B_SENSITIVITY_REPORT.md`):
+  - Fixed before search; equal budget (`24 pop x 15 gen`) across `geometry`, `surface`, `joint` minimizing `Q95 L_max` and `Q95 S_event,max` over 16 common random fields under `S5_combined_mid`; evaluated on **100 independent unseen paired realizations** alongside all 132 uniform designs.
+  - Exhaustive uniform held-out: **`0/13,200`** strict joint (`max P_int = 0.000`, `min S_Q95 = 334.4 kg m-1` for `24x33d1`).
+  - Bounded stochastic graded held-out: **3/35** discovered intermediate graded designs achieved `S_Q95 <= 91.9 kg m-1` (best: `5x13d1;4x13d2;8x13d1;4x13d2;3x13d0`, `P_int = 0.990`, `S_med = 24.8 kg m-1`, `S_Q95 = 39.3 kg m-1`, Q95 HV delta `+0.0094`). Reported explicitly as a post-hoc heuristic sensitivity (does not claim exhaustive true Pareto coverage).
 
-## 2. Reanalysis Scope
-- **No** full spatial re-simulation, NSGA-II re-run, JMA re-fetch, or held-out re-run was required or performed. Only postprocessing (`r2_analyze_spatial.py`), Figure 9 (`r2_figures.py`), manuscript/response builders, unit tests, audits, and packaging were updated from existing canonical raw data.
+## 2. Preserved Fixed-Design R2 Results (`S5_combined_mid`, N=100 paired)
+- `L_max`-only band: uniform `6,160/13,200 = 46.67%` (`1.0 kg m-1` buffer); `6,201/13,200 = 46.98%` (`0` buffer).
+- Strict joint (`<= 91.86 kg m-1`): graded max `59/100 = 0.590` (`5x12d0;6x4d0;6x2d0;3x5d0;4x17d0`) vs uniform `0/13,200` paired entries (`P_int = 0.000` across `S0`–`S8`; per-design exact 95% upper bound `0.030`; invalid pooled bound `0.00023` removed).
+- **Pre-specified** relaxed joint (`<= 250 kg m-1`): graded max `97/100 = 0.970` (`3x10d0;3x13d0;4x5d1;4x15d2;3x23d2;4x14d2;3x20d0`) vs uniform `69/100 = 0.690` (**`24x34d1`**; `0.690` zero-buffer).
+- **Supplemental** relaxed joint (`<= 200 kg m-1`): graded max `94/100 = 0.940` vs uniform `48/100 = 0.480` (`24x39d1`; `0.500` zero-buffer).
+- Fixed-design scientific verdict remains **Outcome B (Nuanced / Partially Robust)**; `65/65` nominal R1 intermediate graded designs exceed `91.9 kg m-1` at Q95, and Q95 gains vanish in `S5_high`.
+- Additional Phase 4 targeted fixes: Methods §2.8 release-only wording corrected to `'release-only probability of meeting the release cap without Lmax filtering'`; §2.9 states actual public repository URL and candidate-branch status; `R1-C10` makes no assertion about unconfirmed submitted R1 text.
 
 ## 3. Deliverables & Author Actions
-- Original archive preserved untouched: `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL.zip`
-- New corrected archive: `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL_CORRECTED.zip` (`01_submission/` + `02_internal_audit/` + `MANIFEST_SHA256.txt`)
-- **Author actions**: (1) Confirm whether `manuscript_R1_author_year_citations_ONLY.docx` is the exact Editorial Manager submitted R1 file (if not, supply the exact file so Tracked DOCX can be regenerated); (2) Final check of single-author Declarations & Cover Letter; (3) Review/merge PR #3 and submit via Editorial Manager.
+- Prior archives preserved untouched:
+  - `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL.zip`
+  - `private/r2_deliverables/CRST_R2_SUBMISSION_FINAL_CORRECTED.zip` (`SHA-256: a9447f242db1a1b87e09203737306233d7df7a34e8d30f5914af8e79f7fd1a72`)
+- New closeout archive: `private/r2_deliverables/CRST_R2_SUBMISSION_CLOSEOUT.zip` (`01_submission/` + `02_internal_audit/` + `MANIFEST_SHA256.txt`)
+- **Author actions**: (1) Confirm whether `manuscript_R1_author_year_citations_ONLY.docx` is the exact Editorial Manager submitted R1 file (if not, supply the exact file so Tracked DOCX can be regenerated); (2) Final check of single-author Declarations & Cover Letter; (3) Review/merge PR #3 onto `main` and submit via Editorial Manager.

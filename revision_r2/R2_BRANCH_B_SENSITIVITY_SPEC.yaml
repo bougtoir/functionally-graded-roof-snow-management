@@ -1,0 +1,46 @@
+version: "R2-branch-b-sensitivity-1.0"
+status: "POST_HOC_CONSERVATIVE_SENSITIVITY_FIXED_BEFORE_SEARCH"
+date_utc: "2026-12-11"
+motivation: >
+  Pre-result records do not uniquely lock the C2 uniform shedding comparator (25/26 vs 88 designs).
+  Under the broad 88-design active-shedding comparator with the eave-level C3 proxy, the gate
+  triggers (C2=True: 877.70 > 393.43; C3_proxy=True: 65/65). As a conservative post-hoc sensitivity,
+  we run a bounded stochastic reoptimization (Branch B) under identical S5_combined_mid spatial
+  variability and forcing, then evaluate all discovered designs and the complete 132-design uniform
+  catalog on an independent held-out set of 100 paired common-random-field realizations.
+scenario: "S5_combined_mid"
+spatial_parameters:
+  cv_snow: 0.20
+  cv_mu: 0.15
+  cv_adhesion: 0.25
+  corr_length_m: 2.0
+  rho_mu_c: 0.0
+  include_global_r1: false
+objectives_during_search:
+  - "Q95 of three-winter worst-case L_max (kg/m) over N_search common random fields"
+  - "Q95 of three-winter worst-case S_event,max (kg/m) over N_search common random fields"
+constraints: "Identical constructability decoder (config/production.yaml: 8 m, 24 cells, integer 2-45 deg, 3 classes, <=6 transitions / <=7 segments >=3 cells, |dtheta|<=12 deg)"
+search_design:
+  algorithm: "NSGA-II (bounded heuristic approximation; does not claim exhaustive true front coverage)"
+  classes_fair_equal_budget: ["geometry", "surface", "joint"]
+  pop_size_per_class: 24
+  n_generations_per_class: 15
+  evaluations_per_class: 360
+  total_graded_evaluations: 1080
+  stopping_rule: "Fixed generation budget (15 generations per class, 360 evals/class)"
+  search_crf_realizations: 16
+  search_crf_seed: 2026121101
+  search_nsga2_seed_base: 20261211
+independent_heldout_evaluation:
+  eval_crf_realizations: 100
+  eval_crf_seed: 2026121199
+  evaluated_sets:
+    - "Exhaustive 132 constructable uniform designs"
+    - "All unique nondominated stochastic-search graded designs (geometry, surface, joint)"
+    - "Reference top R1 fixed-design graded candidates (for direct paired comparison on same held-out fields)"
+  metrics_reported:
+    - "Strict joint P_int (L_max in (92.9, 6416.0), total_shed > 1.0, S_event,max <= 91.86)"
+    - "Pre-specified relaxed joint P_int,250 (S_event,max <= 250)"
+    - "Supplemental relaxed joint P_int,200 (S_event,max <= 200)"
+    - "Design-level median and Q95 L_max and S_event,max"
+    - "Normalized Q95 and median hypervolume delta (graded superset vs uniform)"

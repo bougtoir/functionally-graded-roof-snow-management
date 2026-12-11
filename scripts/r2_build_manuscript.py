@@ -162,11 +162,16 @@ def build_clean_manuscript() -> Path:
     doc = Document(str(R1_DOCX))
     summ = pd.read_csv(SUM_CSV)
     metric_audit = json.loads((R2_DIR / "metric_definition_audit.json").read_text())
+    bb_sum = json.loads(
+        (R2_DIR / "branch_b_sensitivity/branch_b_sensitivity_summary.json").read_text()
+    )
     b1 = metric_audit["buffer_variants"]["buffer_1p0"]
     b0 = metric_audit["buffer_variants"]["buffer_0p0"]
     s5_row = summ[summ["scenario"] == "S5_combined_mid"].iloc[0]
     s5_hi = summ[summ["scenario"] == "S5_combined_high"].iloc[0]
     s8_row = summ[summ["scenario"] == "S8_spatial_plus_global"].iloc[0]
+    bb_u = bb_sum["uniform_heldout"]
+    bb_g = bb_sum["branch_b_graded_heldout"]
 
     # 1. Abstract (~250 words; Comments 1 & 2: verified design range, R2 results, limits)
     abs_text = (
@@ -384,8 +389,9 @@ def build_clean_manuscript() -> Path:
         "91.86 kg m-1), (c) relaxed joint attainment requiring both Lmax-band occupancy and "
         "Sevent,max <= 250 kg m-1 (Pint,250, pre-specified in the analysis plan) or "
         "Sevent,max <= 200 kg m-1 (Pint,200, supplemental stricter threshold), and "
-        "(d) release-only marginal exceedance without Lmax filtering (trivially 1.000 for "
-        "full-retention roofs). Excluding three zero-shedding full-retention boundary ties "
+        "(d) release-only probability of meeting the release cap without Lmax filtering "
+        "(trivially 1.000 for full-retention roofs). Excluding three zero-shedding "
+        "full-retention boundary ties "
         "gives 65 nominal shedding intermediate graded designs (26 unique objective pairs). "
         "Design-level medians, 95th percentiles (Q95) and per-design Wilson 95% confidence "
         "intervals (conditioned on the N independent realizations of each selected design, "
@@ -401,12 +407,15 @@ def build_clean_manuscript() -> Path:
     _set_para_text(
         p_old28_b,
         "All model code, configuration files, pre-specified analysis plans, verification tests, "
-        "figure-generation scripts and machine-readable result tables are archived in the "
-        "public code repository (Section Declarations). The production spatial variability "
-        "factorial uses an optional C-accelerated kernel verified against the pure-Python "
-        "reference solver to < 1.82e-12 kg m-1 across uniform and graded designs under "
-        "homogeneous and spatially heterogeneous inputs. All random seeds and outputs are "
-        "fixed so every reported table and figure can be reproduced deterministically.",
+        "figure-generation scripts and machine-readable result tables are maintained in the "
+        "public repository https://github.com/bougtoir/functionally-graded-roof-snow-management "
+        "(Round 2 revision branch devin/1796800107-crst-r2-revision, candidate commit verified "
+        "by clean-clone reproduction prior to merge onto main; Section Declarations). The "
+        "production spatial variability factorial uses an optional C-accelerated kernel "
+        "verified against the pure-Python reference solver to < 1.82e-12 kg m-1 across "
+        "uniform and graded designs under homogeneous and spatially heterogeneous inputs. All "
+        "random seeds and outputs are fixed so every reported table and figure can be "
+        "reproduced deterministically from the public repository.",
     )
 
     # Clean internal phrasing in 3.1 and qualify 3.2 uniform-front range/statement
@@ -587,6 +596,29 @@ def build_clean_manuscript() -> Path:
         "boundary beyond which upper-tail (Q95) release containment is lost.",
         style="Normal",
     )
+    _insert_para_before(
+        p_disc,
+        "As a conservative post-hoc sensitivity test of whether the upper-tail Q95 fragility "
+        "of the fixed deterministic catalog reflected zero-margin deterministic optimization "
+        "rather than an inherent limit of spatial grading, a bounded stochastic NSGA-II "
+        "re-optimization (equal budget of 24 population x 15 generations across geometry-only, "
+        "surface-only and joint classes, minimizing Q95 Lmax and Q95 Sevent,max over 16 "
+        "common random fields under S5_combined_mid) was evaluated on 100 independent unseen "
+        "paired realizations alongside all 132 constructable uniform designs. On those 100 "
+        f"held-out realizations, exhaustive uniform roofs remained at "
+        f"{bb_u['pooled_strict_joint_count']} of {bb_u['pooled_entries']:,} strict joint "
+        f"attainment (max Pint = {bb_u['max_p_int_strict']:.3f}; min design S_Q95 in gap = "
+        f"{bb_u['min_s_q95_in_gap']:.1f} kg m-1 for {bb_u['min_s_q95_design']}), whereas "
+        f"{bb_g['n_with_q95_le_ceil_in_gap']} of the {bb_g['n_with_med_in_gap']} discovered "
+        "nondominated graded designs inside the gap achieved S_Q95 <= 91.9 kg m-1 (best: "
+        f"{bb_g['min_s_q95_design']}, held-out Pint = {bb_g['max_p_int_strict']:.3f}, "
+        f"S_Q95 = {bb_g['min_s_q95_in_gap']:.1f} kg m-1, Q95 hypervolume gain "
+        f"{bb_g['hv_delta_q95_vs_uniform']:+.4f}). This heuristic sensitivity does not claim "
+        "exhaustive coverage of the true stochastic Pareto front, but indicates that adding "
+        "stochastic safety margins during design search can partially recover upper-tail "
+        "containment under moderate exploratory spatial variability.",
+        style="Normal",
+    )
 
     _insert_para_before(
         p_disc,
@@ -759,8 +791,11 @@ def build_clean_manuscript() -> Path:
         f"down to {s5_row['g_des_lgap_min_s_med']:.1f} vs {s5_row['u_des_lgap_min_s_med']:.1f} "
         "kg m-1 for uniform across distinct designs), and (iii) design targets accept median "
         "or relaxed-tail risk reduction rather than strict upper-tail (95th-percentile, Q95) "
-        "containment, which is exceeded across all 65 nominal shedding intermediate graded "
-        "designs under moderate-to-high spatial variability. Passive spatial grading is "
+        "containment for deterministically optimized designs—which is exceeded across all 65 "
+        "nominal shedding intermediate graded designs under moderate-to-high spatial "
+        "variability (although a post-hoc bounded stochastic Q95 sensitivity indicates that "
+        "margin-buffered graded designs can partially recover Q95 containment under moderate "
+        "variability on unseen realizations). Passive spatial grading is "
         "therefore a partially robust, conditional screening concept whose practical "
         "deployment requires experimental measurement of snow-roof interface properties and "
         "full-scale validation.",
