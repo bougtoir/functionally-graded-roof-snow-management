@@ -173,32 +173,35 @@ def build_clean_manuscript() -> Path:
     bb_u = bb_sum["uniform_heldout"]
     bb_g = bb_sum["branch_b_graded_heldout"]
 
-    # 1. Abstract (~250 words; Comments 1 & 2: verified design range, R2 results, limits)
+    # 1. Abstract (editorial target <= 250 words; not asserted as an official CRST rule)
     abs_text = (
         "In Japan's heavy-snowfall regions, roughly 90% of snow-related fatalities occur during "
-        "snow removal, whereas snow-shedding roofs create eave-impact hazards. This numerical "
-        "study tests whether passive spatial grading along a one-dimensional 8 m roof strip "
-        "(1 m width, 24 cells, integer slopes 2-45 degrees, three surface classes, at most 6 "
-        "transitions / 7 segments >= 1.0 m) creates intermediate retention-release options, and "
-        "whether any advantage persists under identical natural within-roof spatial variability. "
-        "Using a reduced-order Coulomb-adhesion and work-energy runout model with an "
-        "event-based release metric (Sevent,max), 132 constructable uniform roofs and 185 "
-        "unique nondominated graded designs were evaluated across three synthetic winters, "
-        "12 JMA station-winters and 4 m and 12 m transfer checks. Under homogeneous forcing, "
-        "47.0% of feasible uniform designs enter the intermediate retained-load band "
-        "(92.9-6,416.0 kg m-1) via large slides, but 0% reach the nondominated front with "
-        "Sevent,max <= 91.9 kg m-1. Across 12 paired exploratory variability scenarios, 0 of "
-        "13,200 uniform design-realization entries in the primary combined scenario met strict "
-        "joint low-release control (Pint = 0.000). Deliberate grading retained strong "
-        f"joint-attainment advantages (strict Pint up to "
-        f"{b1['best_graded_strict_joint']['p']:.3f}; pre-specified Pint,250 up to "
+        "snow removal, whereas shedding roofs pose eave-impact hazards. This numerical study "
+        "tests whether passive spatial grading along a 1D 8 m roof strip (1 m width, 24 cells, "
+        "slopes 2-45 degrees, three surface classes, <= 6 transitions, segments >= 1.0 m) "
+        "creates intermediate retention-release options, and whether advantages persist under "
+        "identical within-roof spatial variability. Using a reduced-order Coulomb-adhesion "
+        "runout model with an event-based release metric (Sevent,max), 132 constructable "
+        "uniform and 185 nondominated graded roofs were evaluated across three synthetic "
+        "winters, 12 JMA station-winters and 4 m/12 m transfers. Under homogeneous forcing, "
+        "47.0% of uniform roofs enter the intermediate load band (92.9-6,416.0 kg m-1) via "
+        "large slides, but 0% reach the nondominated front with Sevent,max <= 91.9 kg m-1. "
+        "Across 12 paired scenarios, 0/13,200 paired uniform entries in the primary combined "
+        "scenario met strict joint control (Pint = 0.000). Fixed graded roofs retained strict "
+        f"Pint up to {b1['best_graded_strict_joint']['p']:.3f}, pre-specified Pint,250 up to "
         f"{b1['best_graded_joint_250_prespecified']['p']:.3f} vs "
-        f"{b1['best_uniform_joint_250_prespecified']['p']:.3f} uniform; median Sevent,max down "
-        f"to {s5_row['g_des_lgap_min_s_med']:.1f} vs {s5_row['u_des_lgap_min_s_med']:.1f} kg "
-        "m-1). However, all 65 nominal shedding intermediate graded designs exceeded 91.9 kg "
-        "m-1 at Q95, and Q95 gains vanished under high variability. Given 1D geometry, "
-        "exploratory fields, omitted drift and fragmentation, and no full-scale validation, "
-        "passive grading remains a partially robust screening concept."
+        f"{b1['best_uniform_joint_250_prespecified']['p']:.3f} uniform, and median release "
+        f"{s5_row['g_des_lgap_min_s_med']:.1f} vs {s5_row['u_des_lgap_min_s_med']:.1f} kg m-1, "
+        "though all 65 fixed nominal intermediate graded roofs exceeded 91.9 kg m-1 at Q95 and "
+        "Q95 gains vanished under high variability. In a post-hoc bounded stochastic "
+        "sensitivity under moderate variability (100 independent realizations), uniform roofs "
+        f"stayed at {bb_u['pooled_strict_joint_count']}/{bb_u['pooled_entries']:,} while "
+        f"{bb_g['n_with_q95_le_ceil_in_gap']} of {bb_g['n_with_med_in_gap']} intermediate-band "
+        "constant-slope surface-graded designs achieved Q95 <= 91.9 kg m-1 (min "
+        f"{bb_g['min_s_q95_in_gap']:.1f} kg m-1; Pint = "
+        f"{int(round(bb_g['max_p_int_strict'] * 100))}/100). Given 1D geometry, exploratory "
+        "fields and no full-scale validation, passive grading remains a conditional screening "
+        "concept."
     )
     _set_para_text(doc.paragraphs[4], abs_text)
 
@@ -399,23 +402,34 @@ def build_clean_manuscript() -> Path:
         "stability check re-evaluated 6 representative graded and uniform designs over 20 "
         "independent held-out paired realizations in two separate single-factor refinements "
         "(48 cells at dt = 1.0 h, and dt = 0.25 h at 24 cells) using exact continuous-field "
-        "pairing.",
+        "pairing. Finally, as a post-hoc bounded stochastic sensitivity scoped strictly to the "
+        "primary moderate-variability scenario (S5_combined_mid; specification fixed prior to "
+        "search in revision_r2/R2_BRANCH_B_SENSITIVITY_SPEC.yaml), equal-budget heuristic "
+        "NSGA-II (24 population x 15 generations across geometry-only, surface-only and joint "
+        "classes) minimized 95th-percentile (Q95, not a worst-case guarantee) Lmax and "
+        "Sevent,max over 16 common random fields, and all discovered nondominated graded "
+        "designs plus all 132 constructable uniform roofs were evaluated on 100 independent "
+        "unseen paired realizations.",
         style="Normal",
     )
 
     _set_para_text(p_old28_h, "2.9 Reproducibility and code availability")
     _set_para_text(
         p_old28_b,
-        "All model code, configuration files, pre-specified analysis plans, verification tests, "
-        "figure-generation scripts and machine-readable result tables are maintained in the "
-        "public repository https://github.com/bougtoir/functionally-graded-roof-snow-management "
-        "(Round 2 revision branch devin/1796800107-crst-r2-revision, candidate commit verified "
-        "by clean-clone reproduction prior to merge onto main; Section Declarations). The "
-        "production spatial variability factorial uses an optional C-accelerated kernel "
-        "verified against the pure-Python reference solver to < 1.82e-12 kg m-1 across "
-        "uniform and graded designs under homogeneous and spatially heterogeneous inputs. All "
-        "random seeds and outputs are fixed so every reported table and figure can be "
-        "reproduced deterministically from the public repository.",
+        "All model code, configuration files, pre-specified analysis plans, post-hoc "
+        "sensitivity specifications, verification tests, figure-generation scripts, public "
+        "raw-data snapshots and machine-readable result tables are maintained in the public "
+        "repository https://github.com/bougtoir/functionally-graded-roof-snow-management "
+        "(fixed Round 2 computation commit "
+        "https://github.com/bougtoir/functionally-graded-roof-snow-management/tree/"
+        "575debca912b07a956b815e5eef00aafb9741c76 on candidate branch "
+        "devin/1796800107-crst-r2-revision, verified by clean-clone reproduction prior to "
+        "author merge onto main; Section Declarations). The production spatial variability "
+        "factorial uses an optional C-accelerated kernel verified against the pure-Python "
+        "reference solver to < 1.82e-12 kg m-1 across uniform and graded designs under "
+        "homogeneous and spatially heterogeneous inputs. All random seeds and outputs are "
+        "fixed so every reported table and figure can be reproduced deterministically from the "
+        "fixed commit.",
     )
 
     # Clean internal phrasing in 3.1 and qualify 3.2 uniform-front range/statement
@@ -600,23 +614,27 @@ def build_clean_manuscript() -> Path:
         p_disc,
         "As a conservative post-hoc sensitivity test of whether the upper-tail Q95 fragility "
         "of the fixed deterministic catalog reflected zero-margin deterministic optimization "
-        "rather than an inherent limit of spatial grading, a bounded stochastic NSGA-II "
-        "re-optimization (equal budget of 24 population x 15 generations across geometry-only, "
-        "surface-only and joint classes, minimizing Q95 Lmax and Q95 Sevent,max over 16 "
-        "common random fields under S5_combined_mid) was evaluated on 100 independent unseen "
-        "paired realizations alongside all 132 constructable uniform designs. On those 100 "
-        f"held-out realizations, exhaustive uniform roofs remained at "
-        f"{bb_u['pooled_strict_joint_count']} of {bb_u['pooled_entries']:,} strict joint "
-        f"attainment (max Pint = {bb_u['max_p_int_strict']:.3f}; min design S_Q95 in gap = "
-        f"{bb_u['min_s_q95_in_gap']:.1f} kg m-1 for {bb_u['min_s_q95_design']}), whereas "
-        f"{bb_g['n_with_q95_le_ceil_in_gap']} of the {bb_g['n_with_med_in_gap']} discovered "
-        "nondominated graded designs inside the gap achieved S_Q95 <= 91.9 kg m-1 (best: "
-        f"{bb_g['min_s_q95_design']}, held-out Pint = {bb_g['max_p_int_strict']:.3f}, "
-        f"S_Q95 = {bb_g['min_s_q95_in_gap']:.1f} kg m-1, Q95 hypervolume gain "
-        f"{bb_g['hv_delta_q95_vs_uniform']:+.4f}). This heuristic sensitivity does not claim "
-        "exhaustive coverage of the true stochastic Pareto front, but indicates that adding "
-        "stochastic safety margins during design search can partially recover upper-tail "
-        "containment under moderate exploratory spatial variability.",
+        "rather than an inherent limit of spatial grading under moderate variability, the "
+        "bounded stochastic NSGA-II re-optimization described in Section 2.8 (S5_combined_mid "
+        "only; 16 search common random fields; evaluated on 100 independent unseen paired "
+        "realizations alongside all 132 constructable uniform designs) was analyzed. On those "
+        "100 held-out realizations, exhaustive uniform roofs remained at "
+        f"{bb_u['pooled_strict_joint_count']} of {bb_u['pooled_entries']:,} paired "
+        f"design-realization entries meeting strict joint attainment (max Pint = "
+        f"{bb_u['max_p_int_strict']:.3f}; min design S_Q95 in gap = "
+        f"{bb_u['min_s_q95_in_gap']:.1f} kg m-1 for {bb_u['min_s_q95_design']}). Among the "
+        f"{bb_g['n_with_med_in_gap']} re-searched nondominated graded designs qualifying for "
+        "the intermediate retained-load band by design-level median Lmax (selected from "
+        f"{bb_g['n_nd_graded_evaluated']} unique nondominated candidates, not 35 independent "
+        f"experiments), {bb_g['n_with_q95_le_ceil_in_gap']} achieved S_Q95 <= 91.9 kg m-1; "
+        "all 3 are constant-slope (12-13 degrees) surface-only graded layouts, with the lowest "
+        f"Q95 achieved by {bb_g['min_s_q95_design']} (S_Q95 = {bb_g['min_s_q95_in_gap']:.1f} "
+        f"kg m-1, strict joint attainment in {int(round(bb_g['max_p_int_strict'] * 100))}/100 "
+        f"realizations, Pint = {bb_g['max_p_int_strict']:.3f}; Q95 hypervolume gain "
+        f"{bb_g['hv_delta_q95_vs_uniform']:+.4f}). This heuristic post-hoc sensitivity does not "
+        "claim exhaustive coverage of the true stochastic Pareto front, cannot be extrapolated "
+        "to high variability (S5_high), and represents a model outcome within one moderate "
+        "exploratory scenario rather than a real-roof performance guarantee.",
         style="Normal",
     )
 
@@ -812,6 +830,19 @@ def build_clean_manuscript() -> Path:
     )
     p_cpub = find_para("Consent to publish:")
     _set_para_text(p_cpub, "Consent to publish: Not applicable.")
+    p_data = find_para("Data and code availability:")
+    _set_para_text(
+        p_data,
+        "Data and code availability: Model code, configuration files, frozen analysis plans, "
+        "raw public-data snapshots, acquisition ledger with SHA-256 checksums, verification "
+        "tests and machine-readable result tables are available in the public repository "
+        "https://github.com/bougtoir/functionally-graded-roof-snow-management at fixed "
+        "Round 2 computation commit "
+        "https://github.com/bougtoir/functionally-graded-roof-snow-management/tree/"
+        "575debca912b07a956b815e5eef00aafb9741c76 (candidate revision branch "
+        "devin/1796800107-crst-r2-revision, pending merge onto main; no external archive DOI "
+        "has been minted).",
+    )
 
     # 10. References (35 Crossref-verified sorted entries)
     ref_idx = find_para_idx("References")
@@ -930,7 +961,7 @@ def build_highlights() -> Path:
         "Paired within-roof spatial variability tested across 317 roofs and 12 scenarios.",
         "0/13,200 paired uniform entries met strict joint low-release control (Pint=0.00).",
         "Graded roofs reach joint Pint=0.59, Pint,250=0.97 vs 0.69 uniform, S_med=28.7.",
-        "All 65 nominal graded roofs exceed 91.9 kg/m at Q95 under moderate variability.",
+        "Fixed nominal graded roofs exceed 91.9 kg/m at Q95; 3 post-hoc surface roofs hold.",
         "Passive grading is a conditional screening concept needing roof-scale validation.",
     ]
     for b in bullets:
@@ -946,9 +977,14 @@ def build_highlights() -> Path:
 
 
 def build_cover_letter() -> Path:
+    bb_sum = json.loads(
+        (R2_DIR / "branch_b_sensitivity/branch_b_sensitivity_summary.json").read_text()
+    )
+    bb_u = bb_sum["uniform_heldout"]
+    bb_g = bb_sum["branch_b_graded_heldout"]
     doc = Document()
     paras = [
-        "December 10, 2026",
+        "[Submission Date — December 2026]",
         "Editor-in-Chief\nCold Regions Science and Technology",
         "Subject: Revised Manuscript Submission (Round 2) — CRST-D-26-01129",
         "Dear Editor,",
@@ -960,45 +996,52 @@ def build_cover_letter() -> Path:
             "Science and Technology."
         ),
         (
-            "I sincerely thank Reviewer 2 for the positive evaluation and recommendation of "
-            "acceptance, and Reviewer 1 for a thoughtful, technically penetrating review that "
-            "directly strengthened the physical rigour of this work. Reviewer 1 raised the "
-            "central physical question of whether the uniform retention-release gap reflects "
-            "genuine sliding mechanics or homogeneous material assumptions, alongside 11 "
-            "targeted points on scope, model provenance, figure clarity, roof-length transfer "
-            "interpretation and practical significance."
+            "I thank Reviewer 2 for the constructive evaluation and Reviewer 1 for a detailed "
+            "technical review that directly strengthened the physical scope of this work. "
+            "Reviewer 1 raised the central physical question of whether the uniform "
+            "retention-release gap reflects genuine sliding mechanics or homogeneous material "
+            "assumptions, alongside 11 targeted points on scope, model provenance, figure "
+            "clarity, roof-length transfer interpretation and practical significance."
         ),
         (
-            "To test Reviewer 1's core hypothesis rigorously and without presupposing a "
-            "favourable outcome, I added a paired common-random-field within-roof spatial "
-            "variability analysis across all 132 constructable uniform designs and 185 "
-            "unique nondominated graded designs over 12 scenarios (S0-S8; 190,517 "
-            "design-realization pairs; 571,551 winter simulations), together with two "
-            "separate single-factor held-out stability checks (48 cells at dt = 1.0 h, and "
-            "dt = 0.25 h at 24 cells). The results provide a clear, nuanced physical answer: "
-            "although nearly half of feasible uniform roofs occupy the intermediate "
-            "retained-load band via large episodic slides, 0 of 13,200 paired uniform "
-            "design-realization entries in the primary combined-variability scenario met the "
-            "strict joint low-release intermediate criterion (Sevent,max <= 91.9 kg m-1; "
-            "Pint = 0.000 across all 12 scenarios). Deliberate spatial grading retains a "
-            "substantial advantage in joint intermediate reliability (strict Pint up to "
-            "0.590; pre-specified relaxed joint Pint,250 up to 0.970 vs 0.690 uniform; "
-            "supplemental Pint,200 up to 0.940 vs 0.480 uniform) and median release "
-            "containment (down to 28.7 vs 185.0 kg m-1 for uniform across distinct designs), "
-            "but loses strict upper-tail (95th-percentile, Q95) containment across all 65 "
-            "nominal shedding intermediate graded designs under moderate-to-high variability. "
-            "The manuscript has been revised throughout to reflect this conditional, "
-            "physically grounded interpretation, remove all internal revision-history prose, "
-            "clarify Eq. (3) provenance and Coulomb-adhesion scope, revise Figures 1-3 and "
-            "add Table 4 and Figure 9."
+            "To test Reviewer 1's core hypothesis without presupposing a favourable outcome, "
+            "I added a paired common-random-field within-roof spatial variability analysis "
+            "across all 132 constructable uniform designs and 185 unique nondominated graded "
+            "designs over 12 scenarios (S0-S8; 190,517 design-realization pairs; 571,551 winter "
+            "simulations), together with two separate single-factor held-out stability checks "
+            "(48 cells at dt = 1.0 h, and dt = 0.25 h at 24 cells). In the primary fixed-design "
+            "comparison under moderate combined variability (S5_combined_mid), although nearly "
+            "half of feasible uniform roofs occupy the intermediate retained-load band via "
+            "large episodic slides, 0 of 13,200 paired uniform design-realization entries met "
+            "the strict joint low-release intermediate criterion (Sevent,max <= 91.9 kg m-1; "
+            "Pint = 0.000 across all 12 scenarios). Fixed graded designs retain a substantial "
+            "advantage in joint intermediate reliability (strict Pint up to 0.590; "
+            "pre-specified relaxed joint Pint,250 up to 0.970 vs 0.690 uniform; supplemental "
+            "Pint,200 up to 0.940 vs 0.480 uniform) and median release containment (down to "
+            "28.7 vs 185.0 kg m-1 for uniform across distinct designs), while all 65 fixed "
+            "nominal shedding intermediate graded designs exceed 91.9 kg m-1 at the 95th "
+            "percentile (Q95) and Q95 gains vanish under high variability. In a post-hoc "
+            "bounded stochastic sensitivity limited to moderate variability (100 independent "
+            "realizations), uniform roofs remained at "
+            f"{bb_u['pooled_strict_joint_count']}/{bb_u['pooled_entries']:,} strict joint "
+            f"attainment, whereas {bb_g['n_with_q95_le_ceil_in_gap']} of "
+            f"{bb_g['n_with_med_in_gap']} intermediate-band re-searched constant-slope "
+            "surface-graded designs achieved Q95 <= 91.9 kg m-1 (minimum "
+            f"{bb_g['min_s_q95_in_gap']:.1f} kg m-1; strict Pint = "
+            f"{int(round(bb_g['max_p_int_strict'] * 100))}/100), a single-scenario model "
+            "result that is not extrapolated to high variability or real-roof guarantees. "
+            "The manuscript has been revised throughout to reflect this conditional "
+            "interpretation, remove internal revision-history prose, clarify Eq. (3) "
+            "provenance, revise Figures 1-3 and add Table 4 and Figure 9."
         ),
         (
             "I confirm that this manuscript is original, has not been published elsewhere, "
             "is not under consideration by another journal, and that I have no competing "
-            "interests to declare. All model code, frozen protocols and machine-readable "
-            "outputs are archived for deterministic reproduction."
+            "interests to declare. All public model code, frozen protocols, public raw-data "
+            "snapshots and machine-readable outputs are archived at the fixed commit cited "
+            "in the manuscript for deterministic reproduction."
         ),
-        "Thank you for your time and continued consideration of this manuscript.",
+        "Thank you for your time and consideration of this revised manuscript.",
         "Sincerely,\nTatsuki Onishi",
     ]
     for text in paras:
